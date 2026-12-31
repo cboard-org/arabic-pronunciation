@@ -20,6 +20,13 @@ Use the speaker in the header to adjust the Arabic voice, speed or automatic pla
 
 Reviews stay in this browser on this device, separately for each voice and speed. Export before clearing browser data. The file includes saved decisions across all voices and speeds. Each symbol has a Cboard translation key. Phrase decisions list their component keys and apply to the whole phrase. Nothing is submitted automatically.
 
+## Repeat the review for another language
+
+1. **Fix wording first.** Choose the target language variety. Match Crowdin IDs and Cboard keys to the current translation, approvals, comments and history. Check each symbol against its artwork, category and neighboring tiles. Capture interface strings in the running app. Verify AAC terminology with local specialist sources.
+2. **Submit suggestions.** Review AI-assisted drafts for meaning, person, gender and natural phrasing. Save a baseline export, submit high-confidence suggestions and preserve existing approvals. Build a fresh Crowdin export, compare every key and open a PR for that locale alone. Unapproved suggestions can ship under Cboard’s current settings.
+3. **Test pronunciation separately.** Start from the exported wording. Keep everyday spelling searchable. Render both readings with the same voice and speed. Compare raw PCM samples to find differences. Listen to changed pairs, sample unchanged controls and retest in phrases. Try fewer marks and check unmarked searches still find marked labels.
+4. **Get native feedback.** Refresh `catalog.js` and `keys.js`, bump the revision and adapt voice selection, text direction and hints to the locale. Choose 50 starter pairs in `app.js` covering ambiguous words, essential requests and connected speech. Match exported decisions to keys, voice and speed. Recheck live Crowdin before proposing changes. Keep pronunciation changes in a separate PR.
+
 ## Files
 
 Serve this directory with a static HTTP server. No build step is required. The catalog stores the text, audio comparison result and image references. The image scripts contain WebP thumbnails. The catalog revision identifies compatible saved reviews.
