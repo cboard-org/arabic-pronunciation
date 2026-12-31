@@ -62,6 +62,7 @@
   display: none;
 }
 #theme {
+  margin-left: auto;
   color: var(--sub);
   width: 44px;
   padding: 0;
@@ -185,7 +186,8 @@ header {
   font-size: 15px;
 }
 #audioSettings {
-  margin-left: auto;
+  width: 110px;
+  padding: 0 0 0 16px;
   color: var(--sub);
   font-size: 14px;
 }
@@ -193,7 +195,8 @@ header {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 18vw;
+  width: 66px;
+  text-align: left;
 }
 nav button,
 [data-icon="close"] {
@@ -212,10 +215,7 @@ nav button,
   color: var(--sub);
   background: transparent;
 }
-#voiceName {
-  width: 76px;
-  text-align: left;
-}
+
 main {
   width: min(656px, 92%);
   margin: clamp(0px, calc((100svh - 760px) * 0.24), 72px) auto 0;
@@ -226,6 +226,36 @@ nav {
   color: var(--sub);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
+}
+.setPicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  width: 8.1em;
+  height: 44px;
+  flex: none;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+.setPicker i svg {
+  width: 16px;
+  color: var(--teal);
+}
+.setPicker:hover {
+  background: var(--soft);
+}
+.setPicker:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+#setPicker {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  height: 100%;
+  font-size: 16px;
 }
 #listName {
   font-weight: 600;
@@ -270,7 +300,7 @@ progress::-moz-progress-bar {
   grid-area: meaning;
   flex-direction: column;
   justify-content: flex-end;
-  height: clamp(160px, 28svh, 258px);
+  height: clamp(160px, 29svh, 268px);
   padding-top: 8px;
 }
 #art {
@@ -297,15 +327,15 @@ progress::-moz-progress-bar {
   justify-content: center;
   text-align: center;
   flex: none;
-  height: 76px;
+  height: 90px;
   width: 100%;
-  gap: 5px;
-  font-size: clamp(22px, 3.3svh, 30px);
+  gap: clamp(11px, 1.75svh, 17px);
+  font-size: clamp(22px, 3.1svh, 27px);
 }
 #en {
   font-size: inherit;
   line-height: 1.14;
-  font-weight: 670;
+  font-weight: 620;
   letter-spacing: -0.6px;
 }
 #cue {
@@ -314,6 +344,18 @@ progress::-moz-progress-bar {
   color: var(--sub);
   text-wrap: balance;
 }
+#cue span {
+  display: inline-block;
+  white-space: nowrap;
+}
+#cue span bdi {
+  margin-right: 4px;
+}
+#cue span + span {
+  margin-left: 16px;
+  padding-left: 16px;
+  border-left: 1px solid var(--border);
+}
 #cue:empty {
   display: none;
 }
@@ -321,7 +363,7 @@ progress::-moz-progress-bar {
   font-size: 1.2em;
   line-height: 1;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 #en:first-letter {
   text-transform: uppercase;
@@ -431,6 +473,20 @@ progress::-moz-progress-bar {
   line-height: 1.15;
   padding: 0 4px;
   margin-top: 2px;
+}
+kbd {
+  display: none;
+}
+@media (min-width: 680px) and (hover: hover) and (pointer: fine) {
+  .vote kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.6em;
+    height: 1.6em;
+    font: 500 12px/1 system-ui;
+    box-shadow: inset 0 0 0 1px currentColor;
+    border-radius: 5px;
+  }
 }
 .vote[aria-disabled="true"] {
   background: var(--muted);
@@ -644,8 +700,8 @@ a {
     border-radius: 12px;
   }
   #details {
-    font-size: 23px;
-    height: 80px;
+    font-size: 22px;
+    height: 86px;
   }
   #cue {
     font-size: 14px;
@@ -679,8 +735,9 @@ a {
     height: clamp(130px, calc(100svh - 432px), 166px);
   }
   #details {
-    height: 72px;
-    font-size: 21px;
+    height: 76px;
+    font-size: 20px;
+    gap: 10px;
   }
   .reading {
     grid-template-rows: 119px 46px;
@@ -735,7 +792,8 @@ a {
   }
   #details {
     font-size: 18px;
-    height: 72px;
+    height: 78px;
+    gap: 8px;
   }
   #cue {
     font-size: 13px;
@@ -884,5 +942,30 @@ a {
   }
   #voiceName {
     display: none;
+  }
+}
+
+@media (max-width: 360px), (max-height: 560px) {
+  #cue span + span {
+    margin-left: 9px;
+    padding-left: 9px;
+  }
+  #cue span bdi {
+    margin-right: 1px;
+  }
+}
+@media (max-height: 560px) and (max-width: 740px) {
+  #cue span {
+    display: block;
+    line-height: 1.5;
+  }
+  #cue span + span {
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+  #details {
+    gap: 5px;
+    height: 85px;
   }
 }

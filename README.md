@@ -7,8 +7,8 @@ Help check how [Cboard](https://github.com/cboard-org/cboard) speaks Modern Stan
 ## Listen and choose
 
 1. Tap **Play both**. You’ll hear the original, then the version with Arabic vowel marks. Tap either Arabic reading to replay it. When a word has more than one meaning, look for a short hint under the English name.
-2. Choose the clearer reading for the picture. If both sound good, choose **marked**. If neither works, the right arrow skips without saving a vote. **Undo** reverses the last choice.
-3. Tap **Export** to download your JSON file and send it to the Cboard team. You can stop at any point. After the first 50, **Keep going** opens another set.
+2. Choose the clearer reading for the picture. If both sound good, choose **marked**. If neither works, the right arrow skips without saving a vote. **Undo** reverses the last choice. With the comparison focused, use **1** for original or **2** for marked after hearing both. The speaker menu can turn on automatic playback for the next pair.
+3. Tap **Export** to download your JSON file and send it to the Cboard team. You can stop at any point. After the first 50, **Keep going** opens another set. The set menu shows how many pairs remain in each set and lets you jump to any of them.
 
 The first 50 include 40 individual readings and 10 phrases. They cover changes in meaning, everyday requests, pain and personal care, first-person verbs and words spoken together. All 3,148 other pairs are available in subsequent sets of up to 50. Comparisons whose audio differed on Majed for Mac come first. Other voices may behave differently. This is a targeted check, so a good result on the first 50 cannot establish accuracy across the catalog.
 

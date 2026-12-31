@@ -25,10 +25,10 @@
       systemDark.addEventListener("change", applyTheme);
     </script>
     <title>Arabic pronunciation · Cboard</title>
-    <link rel="stylesheet" href="review.css?v=4" />
+    <link rel="stylesheet" href="review.css?v=7" />
     <script defer src="catalog.js"></script>
     <script defer src="keys.js"></script>
-    <script defer src="app.js?v=4"></script>
+    <script defer src="app.js?v=7"></script>
   </head>
   <body>
     <header>
@@ -41,6 +41,9 @@
         title="Artwork credits and licenses"
       ></a>
       <span class="title">Arabic pronunciation</span>
+      <button id="theme" aria-label="Dark mode" title="Toggle dark mode">
+        <i data-icon="moon"></i><i data-icon="sun"></i>
+      </button>
       <button
         id="audioSettings"
         data-icon="speaker"
@@ -48,9 +51,6 @@
         aria-haspopup="dialog"
       >
         <span id="voiceName">Voice</span>
-      </button>
-      <button id="theme" aria-label="Dark mode" title="Toggle dark mode">
-        <i data-icon="moon"></i><i data-icon="sun"></i>
       </button>
       <button
         id="export"
@@ -63,7 +63,11 @@
     </header>
     <main>
       <nav aria-label="Review navigation">
-        <span id="listName">Starter 50</span>
+        <div class="setPicker">
+          <span aria-hidden="true" id="listName"></span
+          ><i aria-hidden="true" data-icon="down"></i>
+          <select id="setPicker" aria-label="Choose review set"></select>
+        </div>
         <progress
           id="progress"
           aria-label="Reviewed items"
@@ -103,14 +107,18 @@
               <span class="caption"><i data-icon="speaker"></i>Original</span
               ><strong id="before" dir="rtl" lang="ar"></strong>
             </button>
-            <button id="chooseA" class="vote">Choose original</button>
+            <button id="chooseA" class="vote" aria-keyshortcuts="1">
+              Choose original<kbd aria-hidden="true">1</kbd>
+            </button>
           </div>
           <div class="reading" id="marked">
             <button id="b" class="listen">
               <span class="caption"><i data-icon="speaker"></i>With marks</span
               ><strong id="after" dir="rtl" lang="ar"></strong>
             </button>
-            <button id="chooseB" class="vote">Choose marked</button>
+            <button id="chooseB" class="vote" aria-keyshortcuts="2">
+              Choose marked<kbd aria-hidden="true">2</kbd>
+            </button>
           </div>
         </div>
         <div class="secondary">

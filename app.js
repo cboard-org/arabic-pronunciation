@@ -1,6 +1,7 @@
 "use strict";
 const $ = (x) => document.getElementById(x),
   icons = {
+    down: "M6 9l6 6 6-6",
     moon: "M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z",
     sun: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5",
     speaker: "M4 9h4l5-4v14l-5-4H4zM17 9q3 3 0 6M20 5q6 7 0 14",
@@ -111,6 +112,22 @@ const remaining = items
 const sets = [priorities];
 for (let i = 0; i < remaining.length; i += 50)
   sets.push(remaining.slice(i, i + 50));
+const picker = $("setPicker");
+sets.forEach((_, i) => picker.add(new Option("", String(i))));
+function updateOption(set, i) {
+  const left = set.length - set.filter(done).length;
+  picker.options[i].text =
+    "Set " +
+    (i + 1) +
+    (i === 0 ? " · Starter" : "") +
+    " · " +
+    (left ? left + " left" : "Complete");
+}
+function selectSet(set) {
+  queue = set;
+  show(set.find((x) => !done(x)) || set[0]);
+}
+picker.onchange = () => selectSet(sets[picker.selectedIndex]);
 const gloss = {
   727: "I need the toilet",
   2313: "Backache",
@@ -349,6 +366,12 @@ for (const d of document.querySelectorAll("dialog")) {
       d.close();
   });
 }
+let preferredVoice;
+try {
+  preferredVoice = localStorage.getItem(storeKey + "-voice");
+  const speed = localStorage.getItem(storeKey + "-speed");
+  if (["1", ".8", ".65"].includes(speed)) $("speed").value = speed;
+} catch {}
 let confirmed = false;
 const deviceVoice = {
   name: "Device Arabic",
@@ -434,7 +457,10 @@ function loadVoices() {
         ),
     ),
   );
-  if (voices.some((v) => v.voiceURI === old)) $("voice").value = old;
+  const selected =
+    voices.find((v) => v.voiceURI === preferredVoice) ||
+    voices.find((v) => v.voiceURI === old);
+  if (selected) $("voice").value = selected.voiceURI;
   if (!voices.length) $("voice").add(new Option("No Arabic voice", ""));
   $("voice").disabled = !voices.length;
   hide("voiceSelect", !voices.length);
@@ -448,11 +474,15 @@ function changeVoice(resume = false) {
     "aria-label",
     "Playback settings · " + voiceName(),
   );
+  sets.forEach(updateOption);
   if (resume) {
-    queue = sets.find((set) => !set.every(done)) || sets[sets.length - 1];
+    let saved;
+    try {
+      saved = localStorage.getItem(storeKey + "-set");
+    } catch {}
+    queue = sets[saved] || priorities;
     const next = queue.find((x) => !done(x));
-    if (!next || (queue !== priorities && !queue.some(done))) {
-      queue = next ? sets[sets.indexOf(queue) - 1] : queue;
+    if (!next) {
       current = queue[queue.length - 1];
       finishList();
       return;
@@ -461,7 +491,15 @@ function changeVoice(resume = false) {
   } else show(current);
 }
 $("audioSettings").onclick = () => openDialog("settings");
-for (const n of ["voice", "speed"]) $(n).onchange = () => changeVoice();
+for (const n of ["voice", "speed"])
+  $(n).onchange = () => {
+    preferredVoice = $("voice").value;
+    try {
+      localStorage.setItem(storeKey + "-voice", preferredVoice);
+      localStorage.setItem(storeKey + "-speed", $("speed").value);
+    } catch {}
+    changeVoice();
+  };
 function playerLabel() {
   const busy = !!playing;
   const text = busy ? "Stop" : !voice() ? "Set up voice" : "Play both";
@@ -490,6 +528,8 @@ function play(ids) {
     openDialog("settings");
     return;
   }
+  if (document.activeElement === document.body)
+    $("both").focus({ preventScroll: true });
   const stamp = token,
     x = current;
   status("");
@@ -578,10 +618,13 @@ function progress() {
   $("export").disabled = $("download").disabled = !records.size;
   $("export").title = "Download " + records.size + " saved decisions as JSON";
   const n = queue.filter(done).length;
-  put(
-    "listName",
-    queue === priorities ? "Starter 50" : "Set " + (sets.indexOf(queue) + 1),
-  );
+  const position = sets.indexOf(queue);
+  picker.selectedIndex = position;
+  updateOption(queue, position);
+  put("listName", "Set " + (position + 1) + " of " + sets.length);
+  try {
+    localStorage.setItem(storeKey + "-set", String(position));
+  } catch {}
   $("progress").max = queue.length;
   $("progress").value = n;
   $("progressText").innerHTML =
@@ -736,10 +779,7 @@ function finishList() {
   hide("undoLast", !last.length);
   $(records.size ? "download" : "continue").focus({ preventScroll: true });
 }
-$("continue").onclick = () => {
-  queue = nextSet();
-  show(queue.find((x) => !done(x)));
-};
+$("continue").onclick = () => selectSet(nextSet());
 function undo() {
   const z = last.pop();
   if (!z) return;
@@ -752,26 +792,62 @@ function undo() {
 $("undo").onclick = $("undoLast").onclick = undo;
 // Keep prompts neutral so a previous voice's result does not steer a choice.
 const shortCues = {
-  3023: "رِجْل means leg. رَجُل means man.",
-  2068: "جَزَر means carrots. جُزُر means islands.",
+  3023: [
+    ["رِجْل", "leg"],
+    ["رَجُل", "man"],
+  ],
+  2068: [
+    ["جَزَر", "carrots"],
+    ["جُزُر", "islands"],
+  ],
   2895: "مَن asks who. Compare it with مِن in مِن فضلك.",
-  249: "جَمَل means camel. جُمَل means sentences.",
+  249: [
+    ["جَمَل", "camel"],
+    ["جُمَل", "sentences"],
+  ],
   727: "Does the speaker need the toilet right now?",
-  2313: "ظَهْر means back. ظُهْر means noon.",
+  2313: [
+    ["ظَهْر", "back"],
+    ["ظُهْر", "noon"],
+  ],
   2327: "Listen for مَعِدَة, the stomach.",
-  2318: "جُرْح is a wound. جَرَحَ is a verb.",
+  2318: [
+    ["جُرْح", "a wound"],
+    ["جَرَحَ", "he wounded"],
+  ],
   2184: "Listen for the short i in مَعِدَة.",
   2117: "A body part or a time of day?",
   1738: "Listen for the final consonant in تَمْر.",
-  2099: "سَلَطَة means salad. سُلْطَة means authority.",
-  427: "دُرْج means drawer. دَرَج means stairs.",
-  501: "دَرَج means stairs. دُرْج means drawer.",
-  646: "عِقْد means necklace. عَقْد means contract.",
+  2099: [
+    ["سَلَطَة", "salad"],
+    ["سُلْطَة", "authority"],
+  ],
+  427: [
+    ["دُرْج", "drawer"],
+    ["دَرَج", "stairs"],
+  ],
+  501: [
+    ["دَرَج", "stairs"],
+    ["دُرْج", "drawer"],
+  ],
+  646: [
+    ["عِقْد", "necklace"],
+    ["عَقْد", "contract"],
+  ],
   2809: "Listen for the first vowel in جَدِّي.",
   1907: "Can you hear جَزَر in the soup’s name?",
-  2011: "أَرُزّ means rice. أَرْز means cedar.",
-  2104: "ذُرَة means corn. ذَرَّة means atom.",
-  2937: "ذَرَّة means atom. ذُرَة means corn.",
+  2011: [
+    ["أَرُزّ", "rice"],
+    ["أَرْز", "cedar"],
+  ],
+  2104: [
+    ["ذُرَة", "corn"],
+    ["ذَرَّة", "atom"],
+  ],
+  2937: [
+    ["ذَرَّة", "atom"],
+    ["ذُرَة", "corn"],
+  ],
   290: "Does the final stop sound natural?",
   1861: "Listen for the short i and doubled ك.",
   1878: "Listen for the last two consonants.",
@@ -782,8 +858,14 @@ const shortCues = {
   2205: "Does the speaker say “I take a bath”?",
   2903: "Compare مَن with مِن in مِن فضلك.",
   48: "Compare مِن in مِن فضلك with مَن in مَن أنت؟",
-  271: "حَمَل means lamb. حِمْل means load.",
-  2801: "مُعَلِّم means teacher. مَعْلَم means landmark.",
+  271: [
+    ["حَمَل", "lamb"],
+    ["حِمْل", "load"],
+  ],
+  2801: [
+    ["مُعَلِّم", "teacher"],
+    ["مَعْلَم", "landmark"],
+  ],
   3017: "Check the vowel on ق in أرقص.",
   2336: "Listen for أُذُن, meaning ear.",
 };
@@ -793,19 +875,35 @@ function showCue(x) {
     (x.parts
       ? "Do the words sound natural together?"
       : x.cat === "country flags" || x.kind === "flag"
-        ? "عَلَم means flag. عِلْم means knowledge."
+        ? [
+            ["عَلَم", "flag"],
+            ["عِلْم", "knowledge"],
+          ]
         : x.alias
           ? ""
           : x.tip);
-  $("cue").replaceChildren();
+  const line = $("cue");
+  line.replaceChildren();
+  if (Array.isArray(cue)) {
+    for (const [word, translation] of cue) {
+      const pair = document.createElement("span");
+      const arabic = document.createElement("bdi");
+      arabic.lang = "ar";
+      arabic.dir = "rtl";
+      arabic.textContent = word;
+      pair.append(arabic, " " + translation);
+      line.append(pair);
+    }
+    return;
+  }
   cue.split(/([ء-يً-ْٰ]+(?: [ء-يً-ْٰ]+)*)/g).forEach((t, i) => {
     if (i % 2) {
       const b = document.createElement("bdi");
       b.dir = "rtl";
       b.lang = "ar";
       b.textContent = t;
-      $("cue").append(b);
-    } else $("cue").append(t);
+      line.append(b);
+    } else line.append(t);
   });
 }
 $("download").onclick = $("export").onclick = () => {
@@ -822,9 +920,20 @@ $("download").onclick = $("export").onclick = () => {
   }, 15000);
 };
 document.addEventListener("keydown", (e) => {
-  if (dialog() || e.altKey || e.metaKey || e.ctrlKey) return;
+  if (e.target === picker || dialog() || e.altKey || e.metaKey || e.ctrlKey)
+    return;
   if (e.key === "Escape") stop();
-  else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+  else if (
+    !e.shiftKey &&
+    !e.isComposing &&
+    /^[12١٢]$/.test(e.key) &&
+    !$("work").hidden &&
+    $("work").contains(e.target)
+  ) {
+    e.preventDefault();
+    if (!e.repeat && heard.size === 2)
+      decide(e.key === "1" || e.key === "١" ? "a" : "b");
+  } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
     e.preventDefault();
     move(e.key === "ArrowRight" ? 1 : -1);
   } else if (
