@@ -1,1334 +1,193 @@
 <!doctype html>
-<html lang="en" dir="ltr">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Arabic pronunciation · Cboard</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    html {
-      color-scheme: light;
-      --ink: #192e44;
-      --sub: #51677b;
-      --line: #d9e2e8;
-      --teal: #006c61;
-      --soft: #e7f6f2;
-      --navy: #193752;
-      --paper: #f3f6f8;
-    }
-    body {
-      margin: 0;
-      color: var(--ink);
-      background: var(--paper);
-      font:
-        16px/1.55 "Geeza Pro",
-        "Segoe UI",
-        Tahoma,
-        Arial,
-        sans-serif;
-    }
-    h1,
-    h2,
-    p {
-      margin: 0;
-    }
-    button,
-    input,
-    select,
-    textarea {
-      font: inherit;
-      color: inherit;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      background: white;
-      padding: 8px 13px;
-      max-width: 100%;
-      min-height: 44px;
-    }
-    button,
-    select,
-    summary {
-      cursor: pointer;
-    }
-    button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-weight: 600;
-    }
-    button:hover,
-    summary:hover {
-      color: var(--teal);
-      background: #edf7f5;
-    }
-    button:disabled {
-      opacity: 0.54;
-      cursor: default;
-    }
-    svg {
-      flex: none;
-      width: 20px;
-      height: 20px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.9;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-    button:focus-visible,
-    summary:focus-visible,
-    select:focus-visible,
-    input:focus-visible,
-    textarea:focus-visible,
-    a:focus-visible {
-      outline: 3px solid #c15813;
-      outline-offset: 2px;
-    }
-    a {
-      color: var(--teal);
-    }
-    [hidden] {
-      display: none !important;
-    }
-    .wrap {
-      width: min(1180px, 94vw);
-      margin: auto;
-    }
-    .row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .between {
-      justify-content: space-between;
-    }
-    .grow {
-      flex: 1;
-      min-width: 0;
-    }
-    .head {
-      background: white;
-      border-bottom: 1px solid var(--line);
-    }
-    header {
-      min-height: 76px;
-    }
-    .logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
-      background: var(--teal);
-      color: white;
-      display: grid;
-      place-items: center;
-    }
-    .logo svg {
-      width: 31px;
-      height: 31px;
-    }
-    .brand {
-      font: 700 22px Arial;
-      letter-spacing: -1px;
-    }
-    .brand b {
-      color: var(--teal);
-    }
-    h1 {
-      border-inline-start: 1px solid var(--line);
-      padding-right: 17px;
-      margin-right: 7px;
-      font-size: 19px;
-    }
-    .muted,
-    small {
-      color: var(--sub);
-      font-size: 14px;
-    }
-    .ghost {
-      border: 0;
-      background: transparent;
-    }
-    .primary {
-      background: var(--teal);
-      border-color: var(--teal);
-      color: white;
-    }
-    .primary:hover {
-      background: #004d46;
-      color: white;
-    }
-    .dark {
-      background: var(--navy);
-      border-color: var(--navy);
-      color: white;
-    }
-    .dark:hover {
-      background: #10283e;
-      color: white;
-    }
-    .toolbar {
-      padding: 18px 0;
-      flex-wrap: wrap;
-    }
-    .toolbar label {
-      font-weight: bold;
-    }
-    .toolbar select {
-      max-width: min(50vw, 290px);
-    }
-    .progress {
-      width: 175px;
-      height: 7px;
-      border: none;
-      border-radius: 9px;
-      overflow: hidden;
-      accent-color: var(--teal);
-    }
-    progress::-webkit-progress-bar {
-      background: #dce5ea;
-    }
-    progress::-webkit-progress-value {
-      background: var(--teal);
-    }
-    .layout {
-      display: grid;
-      grid-template-columns: 322px minmax(0, 1fr);
-      gap: 20px;
-      align-items: start;
-    }
-    aside,
-    .card,
-    dialog {
-      border: 1px solid var(--line);
-      border-radius: 19px;
-      background: white;
-      box-shadow: 0 4px 15px #122f4610;
-    }
-    aside {
-      overflow: hidden;
-    }
-    .search {
-      padding: 16px 16px 11px;
-      border-bottom: 1px solid var(--line);
-    }
-    .search > * {
-      margin-bottom: 9px;
-    }
-    .search > *:last-child {
-      margin: 0;
-    }
-    .search select,
-    .search input {
-      width: 100%;
-      background: #f8fafb;
-    }
-    .search input {
-      padding-right: 38px;
-    }
-    .search label {
-      display: block;
-      position: relative;
-    }
-    .search label svg {
-      position: absolute;
-      top: 13px;
-      right: 11px;
-      color: var(--sub);
-    }
-    h2 {
-      font-size: 18px;
-    }
-    .scroll {
-      overflow: auto;
-      max-height: 492px;
-      padding: 6px 7px;
-      scrollbar-width: thin;
-    }
-    .entry {
-      width: 100%;
-      padding: 8px 9px;
-      text-align: start;
-      border: 1px solid transparent;
-      margin: 1px 0;
-      justify-content: start;
-      min-height: 64px;
-    }
-    .entry[aria-current] {
-      background: var(--soft);
-      border-color: #9ad6ca;
-      color: #00564b;
-    }
-    .thumb {
-      background: white;
-      border: 1px solid #eaf0f2;
-      padding: 3px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      min-width: 46px;
-      height: 46px;
-    }
-    .thumb img {
-      width: 38px;
-      height: 38px;
-    }
-    .entry b,
-    .entry small {
-      display: block;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-    .entry b {
-      font-size: 18px;
-    }
-    .entry small {
-      font: 13px/1.5 Arial;
-      text-align: right;
-      margin-top: 2px;
-    }
-    .entry svg {
-      color: var(--teal);
-    }
-    .pager {
-      padding: 9px 13px;
-      border-top: 1px solid var(--line);
-    }
-    .card {
-      padding: 20px 26px;
-    }
-    .flag {
-      padding: 4px 11px;
-      border-radius: 7px;
-      background: var(--soft);
-      font-weight: 700;
-      font-size: 14px;
-      color: var(--teal);
-    }
-    .flag.test {
-      background: #fff2d9;
-      color: #774005;
-    }
-    .counter {
-      font: 600 14px Arial;
-      font-variant-numeric: tabular-nums;
-      direction: ltr;
-    }
-    .nav,
-    .tagline {
-      flex-wrap: wrap;
-    }
-    .nav button {
-      min-width: 42px;
-      padding: 6px;
-    }
-    .hero {
-      text-align: center;
-      margin: 4px 0 16px;
-    }
-    .pictures {
-      display: flex;
-      gap: 4px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    .pictures img {
-      width: 144px;
-      height: 144px;
-      object-fit: contain;
-    }
-    .pictures.multi img {
-      width: min(23%, 115px);
-      height: 110px;
-    }
-    .english {
-      font: 700 20px/1.45 Arial;
-    }
-    .english:first-letter {
-      text-transform: uppercase;
-    }
-    #place {
-      font: 14px/1.65 Arial;
-      overflow-wrap: anywhere;
-    }
-    .pair {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    .audio {
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      gap: 5px;
-      padding: 14px 10px;
-      border-radius: 15px;
-      min-height: 123px;
-      background: #f9fbfc;
-      font-weight: 500;
-    }
-    .audio strong {
-      font-size: clamp(28px, 3.1vw, 44px);
-      line-height: 1.55;
-      overflow-wrap: anywhere;
-    }
-    .audio.long strong {
-      font-size: 26px;
-    }
-    .audio .row {
-      color: var(--sub);
-      font-size: 15px;
-      font-weight: bold;
-    }
-    .audio .play {
-      display: grid;
-      place-items: center;
-      background: white;
-      color: var(--teal);
-      border: 1px solid var(--line);
-      width: 33px;
-      height: 33px;
-      border-radius: 50%;
-    }
-    .audio.active,
-    .audio:hover {
-      background: var(--soft);
-      border-color: var(--teal);
-      color: var(--teal);
-    }
-    .audio.active .play {
-      background: var(--teal);
-      color: white;
-    }
-    .heard {
-      color: var(--teal);
-      position: absolute;
-      top: 10px;
-      left: 12px;
-    }
-    .line {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 14px 0 18px;
-      gap: 12px;
-    }
-    .line button {
-      min-width: 210px;
-    }
-    .info {
-      font-size: 15px;
-      line-height: 1.7;
-      margin: 10px auto;
-      overflow-wrap: anywhere;
-    }
-    #context {
-      color: #34485d;
-    }
-    .aux {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 14px;
-    }
-    .aux button {
-      font-size: 14px;
-      min-height: 32px;
-      padding: 3px 10px;
-    }
-    .rule {
-      border-top: 1px solid var(--line);
-      padding-top: 15px;
-      margin-top: 15px;
-    }
-    .choices {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin: 11px 0;
-    }
-    .choices button {
-      flex: auto;
-    }
-    .choices [aria-pressed="true"] {
-      box-shadow: 0 0 0 3px #efb54c;
-    }
-    .notice {
-      color: #763c06;
-      background: #fff5df;
-      padding: 9px 13px;
-      border-radius: 10px;
-      margin-bottom: 12px;
-      font-size: 15px;
-    }
-    .warn {
-      color: #85440e;
-    }
-    .detail {
-      font-size: 15px;
-    }
-    summary {
-      color: var(--teal);
-      padding: 8px 0;
-      font-weight: bold;
-    }
-    textarea {
-      display: block;
-      width: 100%;
-      margin: 6px 0;
-      resize: vertical;
-    }
-    .detail input {
-      font-size: 21px;
-      width: 100%;
-    }
-    footer {
-      padding: 16px 0 24px;
-    }
-    footer p {
-      font-size: 14px;
-      color: var(--sub);
-    }
-    dialog {
-      position: fixed;
-      color: var(--ink);
-      max-width: min(92vw, 590px);
-      padding: 24px;
-      max-height: 90dvh;
-    }
-    dialog::backdrop {
-      background: #0c24368c;
-    }
-    dialog p {
-      margin: 14px 0;
-    }
-    #msg {
-      font-weight: 600;
-      font-size: 14px;
-      color: var(--teal);
-      overflow-wrap: anywhere;
-    }
-    .hideDesktop {
-      display: none;
-    }
-    .links {
-      flex-wrap: wrap;
-    }
-    .source {
-      font-size: 13px;
-    }
-    .nowrap {
-      white-space: nowrap;
-    }
-    .done {
-      color: var(--teal);
-      font-weight: bold;
-    }
-    .actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    @media (max-width: 930px) {
-      .wrap {
-        width: 95vw;
-      }
-      .layout {
-        grid-template-columns: 265px minmax(0, 1fr);
-        gap: 12px;
-      }
-      .card {
-        padding: 15px;
-      }
-      .progress {
-        width: 90px;
-      }
-      .entry .thumb {
-        display: none;
-      }
-      .toolbar {
-        gap: 8px;
-      }
-      .toolbar label {
-        font-size: 14px;
-      }
-      .toolbar select {
-        max-width: 210px;
-      }
-      .head h1 {
-        font-size: 17px;
-      }
-      .toolbar .row {
-        gap: 6px;
-      }
-      .pair {
-        gap: 7px;
-      }
-      .tagline {
-        gap: 6px;
-      }
-    }
-    @media (max-width: 760px) {
-      .layout {
-        display: block;
-      }
-      .hideDesktop {
-        display: inline-flex;
-      }
-      .hideMobile {
-        display: none;
-      }
-      .head h1 {
-        font-size: 15px;
-        padding-right: 9px;
-        margin: 0;
-      }
-      .brand {
-        font-size: 18px;
-      }
-      .head .row {
-        gap: 6px;
-      }
-      .head button {
-        padding: 7px 9px;
-      }
-      .logo {
-        width: 34px;
-        height: 34px;
-      }
-      .logo svg {
-        width: 24px;
-      }
-      .toolbar {
-        padding: 10px 0;
-        justify-content: space-between;
-      }
-      .toolbar .grow {
-        display: none;
-      }
-      .toolbar select {
-        max-width: 47vw;
-        padding: 6px;
-      }
-      .toolbar .row:first-child {
-        width: 100%;
-        justify-content: space-between;
-      }
-      .toolbar .row:first-child select:first-of-type {
-        flex: 1;
-      }
-      .toolbar .row:last-child {
-        flex: 1;
-        justify-content: flex-end;
-      }
-      .progress {
-        width: 65px;
-      }
-      header {
-        min-height: 59px;
-      }
-      .entry .thumb {
-        display: grid;
-      }
-      aside {
-        display: none;
-        margin-bottom: 10px;
-      }
-      aside.open {
-        display: block;
-      }
-      .scroll {
-        max-height: 42vh;
-      }
-      .card {
-        padding: 12px;
-      }
-      .hero {
-        margin: 2px auto 10px;
-      }
-      .pictures img {
-        width: 105px;
-        height: 105px;
-      }
-      .pictures.multi img {
-        height: 73px;
-      }
-      .english {
-        font-size: 17px;
-      }
-      .audio {
-        padding: 10px 4px;
-        min-height: 107px;
-      }
-      .audio.long strong {
-        font-size: 22px;
-      }
-      .audio .row {
-        font-size: 13px;
-        gap: 4px;
-      }
-      .audio .play {
-        width: 28px;
-        height: 28px;
-      }
-      .heard {
-        top: auto;
-        bottom: 0;
-        left: 4px;
-      }
-      .line {
-        margin: 10px 0;
-      }
-      .flag {
-        font-size: 13px;
-      }
-      .nav {
-        gap: 5px;
-      }
-      .nav .row {
-        gap: 5px;
-      }
-      .choices {
-        gap: 6px;
-      }
-      .choices button {
-        padding: 8px 7px;
-        font-size: 15px;
-      }
-      .choices svg {
-        display: none;
-      }
-      .info {
-        font-size: 14px;
-      }
-      .rule {
-        margin-top: 9px;
-        padding-top: 10px;
-      }
-      .nav button {
-        min-width: 38px;
-      }
-      .source {
-        width: 100%;
-      }
-      .card h2 {
-        font-size: 16px;
-      }
-    }
-
-    body {
-      font:
-        15px/1.5 -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        Arial,
-        sans-serif;
-    }
-    h1 {
-      padding: 0 0 0 15px;
-      margin: 0 0 0 6px;
-      letter-spacing: -0.4px;
-    }
-    h2 {
-      letter-spacing: -0.3px;
-    }
-    .search label svg {
-      right: auto;
-      left: 12px;
-    }
-    .search input {
-      padding: 9px 12px 9px 40px;
-    }
-    .search select {
-      font-size: 14px;
-      padding-left: 9px;
-      padding-right: 5px;
-    }
-    .entry small {
-      text-align: left;
-    }
-    .entry b,
-    [lang="ar"] {
-      font-family: "Geeza Pro", "Segoe UI", Tahoma, Arial, sans-serif;
-    }
-    .entry b {
-      text-align: left;
-    }
-    .entry {
-      padding: 6px 9px;
-    }
-    .entry .grow {
-      display: flex;
-      align-items: start;
-      flex-direction: column;
-    }
-    .entry .grow > * {
-      max-width: 100%;
-    }
-    .nav .source {
-      font-size: 13px;
-    }
-    .heard {
-      left: auto;
-      right: 10px;
-    }
-    .flag {
-      font-size: 13px;
-    }
-    .audio .row {
-      font-size: 14px;
-    }
-    .toolbar select {
-      font-size: 14px;
-    }
-    .choices button {
-      font-size: 14px;
-    }
-    .card {
-      padding: 18px 24px 13px;
-    }
-    .hero {
-      margin: 0 auto 10px;
-    }
-    .pictures img {
-      width: 128px;
-      height: 128px;
-    }
-    .english {
-      font:
-        650 21px/1.45 -apple-system,
-        BlinkMacSystemFont,
-        Arial,
-        sans-serif;
-    }
-    .line {
-      margin: 13px 0;
-    }
-    .info {
-      margin: 7px auto;
-      max-width: 610px;
-    }
-    .detail summary {
-      font-size: 14px;
-    }
-    .active .play {
-      background: var(--teal);
-    }
-    .progress {
-      width: 134px;
-    }
-    .entry b {
-      font-size: 19px;
-    }
-    .play svg {
-      fill: currentColor;
-      width: 15px;
-    }
-    .entry[aria-current] {
-      box-shadow: inset 3px 0 var(--teal);
-    }
-    @media (max-width: 930px) {
-      .card {
-        padding: 14px;
-      }
-      .toolbar .progress {
-        width: 77px;
-      }
-      .search {
-        padding: 11px;
-      }
-      .choices button {
-        padding: 7px 11px;
-      }
-      .nav .source {
-        max-width: 145px;
-      }
-      .entry b {
-        font-size: 17px;
-      }
-    }
-    @media (max-width: 760px) {
-      body {
-        font-size: 14px;
-      }
-      .head h1 {
-        font-size: 14px;
-        padding: 0 0 0 6px;
-        margin: 0;
-      }
-      .head h1 .hideDesktop {
-        display: inline;
-      }
-      .brand {
-        font-size: 17px;
-      }
-      .head button {
-        padding: 6px;
-        gap: 4px;
-      }
-      .card {
-        padding: 12px;
-      }
-      .nav .source {
-        max-width: none;
-      }
-      .hero {
-        margin: 8px auto;
-      }
-      .pictures img {
-        width: 96px;
-        height: 96px;
-      }
-      .english {
-        font-size: 18px;
-      }
-      .info {
-        font-size: 14px;
-      }
-      .audio .row {
-        font-size: 13px;
-      }
-      .nav .tagline {
-        max-width: 54%;
-        gap: 4px;
-      }
-      .choices {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-      }
-      .choices button {
-        font-size: 14px;
-        padding: 6px;
-      }
-      .line {
-        margin: 11px 0;
-      }
-      .line button {
-        min-width: 0;
-      }
-      .line #both {
-        width: 170px;
-      }
-      .toolbar .row:last-child {
-        gap: 5px;
-      }
-      .progress {
-        max-width: 15vw;
-      }
-      #progressText {
-        font-size: 13px;
-      }
-      .toolbar .row:first-child select:first-of-type {
-        max-width: 52vw;
-      }
-      .actions {
-        gap: 0;
-      }
-      .actions button {
-        padding: 5px;
-      }
-      .head .logo {
-        width: 30px;
-        height: 30px;
-      }
-      .head .logo svg {
-        width: 20px;
-      }
-    }
-    @media (max-width: 380px) {
-      .head button svg {
-        width: 16px;
-      }
-      .logo {
-        display: none;
-      }
-      .nav button {
-        padding: 4px;
-        min-width: 34px;
-      }
-      .nav .tagline {
-        max-width: 49%;
-      }
-      .flag {
-        font-size: 12px;
-        padding: 4px 6px;
-      }
-      .audio .row {
-        font-size: 12px;
-      }
-      .toolbar .progress {
-        display: none;
-      }
-      .nav .source {
-        font-size: 12px;
-      }
-    }
-    #context bdi {
-      font-size: 1.16em;
-      font-weight: 600;
-    }
-    .scroll {
-      position: relative;
-    }
-    .choices button:focus-visible {
-      outline-offset: 4px;
-    }
-    .entry .grow b {
-      line-height: 1.6;
-    }
-    #context {
-      line-height: 1.5;
-    }
-    @media (min-width: 761px) and (max-height: 840px) {
-      header {
-        min-height: 60px;
-      }
-      .toolbar {
-        padding: 10px 0;
-      }
-      .pictures img {
-        width: 92px;
-        height: 92px;
-      }
-      .hero {
-        margin-bottom: 7px;
-      }
-      .card {
-        padding: 12px 20px 6px;
-      }
-      .audio {
-        min-height: 112px;
-        padding: 7px;
-      }
-      .audio strong {
-        font-size: 34px;
-      }
-      .line,
-      .choices {
-        margin: 8px 0;
-      }
-      .rule {
-        margin-top: 10px;
-        padding-top: 8px;
-      }
-      .scroll {
-        max-height: 390px;
-      }
-      .info {
-        margin: 4px auto;
-      }
-    }
-  </style>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f8f8" />
+    <script>
+      const systemDark = matchMedia("(prefers-color-scheme: dark)");
+      let themePreference;
+      try {
+        themePreference = localStorage.getItem("cboard-listen-theme");
+      } catch {}
+      function applyTheme() {
+        const dark = themePreference
+          ? themePreference === "dark"
+          : systemDark.matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.querySelector('meta[name="theme-color"]').content = dark
+          ? "#10191e"
+          : "#f5f8f8";
+        const toggle = document.getElementById("theme");
+        if (toggle) toggle.setAttribute("aria-pressed", String(dark));
+      }
+      applyTheme();
+      systemDark.addEventListener("change", applyTheme);
+    </script>
+    <title>Arabic pronunciation · Cboard</title>
+    <link rel="stylesheet" href="review.css?v=3" />
+    <script defer src="catalog.js"></script>
+    <script defer src="keys.js"></script>
+    <script defer src="app.js?v=3"></script>
+  </head>
   <body>
-    <div class="head">
-      <header class="wrap row between">
-        <div class="row">
-          <span class="logo" data-icon="sound"></span>
-          <div class="brand" dir="ltr">C<b>board</b></div>
-          <h1>
-            Arabic <span class="hideMobile">pronunciation</span
-            ><span class="hideDesktop">review</span>
-          </h1>
-        </div>
-        <div class="row">
+    <header>
+      <a
+        class="brand"
+        href="https://github.com/cboard-org/arabic-pronunciation#credits"
+        target="_blank"
+        rel="noopener"
+        aria-label="Cboard artwork credits and licenses"
+        title="Artwork credits and licenses"
+      ></a>
+      <span class="title">Arabic pronunciation</span>
+      <button
+        id="audioSettings"
+        data-icon="speaker"
+        aria-label="Voice settings"
+        aria-haspopup="dialog"
+      >
+        <span id="voiceName">Voice</span>
+      </button>
+      <button id="theme" aria-label="Dark mode" title="Toggle dark mode">
+        <i data-icon="moon"></i><i data-icon="sun"></i>
+      </button>
+      <button
+        id="export"
+        data-icon="export"
+        title="Download saved decisions as JSON"
+        disabled
+      >
+        Export
+      </button>
+    </header>
+    <main>
+      <nav aria-label="Review navigation">
+        <span id="listName">Starter 50</span>
+        <progress
+          id="progress"
+          aria-label="Reviewed items"
+          max="50"
+          value="0"
+        ></progress>
+        <span id="progressText"></span>
+        <button id="prev" data-icon="left" aria-label="Previous item"></button>
+        <button
+          id="next"
+          data-icon="right"
+          aria-label="Skip to next item"
+          title="Skip to next item"
+        ></button>
+      </nav>
+      <section id="work" aria-label="Pronunciation comparison">
+        <div class="meaning">
+          <div id="art" aria-hidden="true"></div>
           <button
-            class="ghost"
-            id="help"
-            aria-label="Review guide"
-            data-icon="help"
+            id="details"
+            title="Meaning and context"
+            aria-haspopup="dialog"
           >
-            <span class="hideMobile">Review guide</span></button
-          ><button
-            id="export"
-            class="dark"
-            data-icon="export"
-            aria-label="Export review"
-          >
-            Export<span class="hideMobile">review</span>
+            <span id="en" aria-live="polite"></span><i data-icon="info"></i>
           </button>
         </div>
-      </header>
-    </div>
-    <main class="wrap">
-      <div class="toolbar row">
-        <div class="row">
-          <label for="voice">Voice</label
-          ><select dir="auto" id="voice"></select
-          ><select id="speed" aria-label="Speech rate">
-            <option value="1">Normal</option>
-            <option value=".8">Slow</option>
-            <option value=".65">Slower</option>
-          </select>
+        <div class="player">
+          <button class="primary" id="both">
+            <i data-icon="play"></i>Play both
+          </button>
         </div>
-        <div class="grow"></div>
-        <button
-          class="hideDesktop"
-          id="menu"
-          data-icon="search"
-          aria-controls="list"
-          aria-expanded="false"
+        <div
+          id="pair"
+          role="group"
+          aria-label="Choose the clearer reading"
+          aria-describedby="rule"
         >
-          Browse
+          <div class="reading">
+            <button id="a" class="listen">
+              <span class="caption"><i data-icon="speaker"></i>Original</span
+              ><strong id="before" dir="rtl" lang="ar"></strong>
+            </button>
+            <button id="chooseA" class="vote">Choose original</button>
+          </div>
+          <div class="reading" id="marked">
+            <button id="b" class="listen">
+              <span class="caption"><i data-icon="speaker"></i>With marks</span
+              ><strong id="after" dir="rtl" lang="ar"></strong>
+            </button>
+            <button id="chooseB" class="vote">Choose marked</button>
+          </div>
+        </div>
+        <div class="secondary">
+          <span id="rule">If both sound good, choose marked.</span>
+        </div>
+        <div id="feedback">
+          <span id="msg" role="status"></span
+          ><button id="undo" data-icon="undo" hidden>Undo</button>
+        </div>
+        <span class="sr" id="announcer" role="status"></span>
+      </section>
+      <section id="complete" hidden>
+        <i data-icon="check"></i>
+        <h1 id="headline">List complete</h1>
+        <p id="summary"></p>
+        <button id="download" class="primary" data-icon="export">
+          Export review
         </button>
-        <div class="row">
-          <span id="progressText" class="muted"></span
-          ><progress
-            aria-label="Reviews in this list"
-            class="progress"
-            id="progress"
-          ></progress>
-        </div>
-      </div>
-      <div class="notice" hidden id="warning" role="status"></div>
-      <p id="storage" hidden class="notice" role="alert"></p>
-      <div class="layout">
-        <aside id="list" aria-label="Review list">
-          <div class="search">
-            <div class="row between">
-              <h2>Review list</h2>
-              <span id="count" class="muted"></span>
-            </div>
-            <label data-icon="search"
-              ><input
-                dir="auto"
-                id="query"
-                type="search"
-                placeholder="Search Arabic or English"
-                aria-label="Search all words and phrases"
-            /></label>
-            <select id="group" aria-label="Review group"></select>
-            <div class="row">
-              <select id="filter" aria-label="Status">
-                <option value="any">All statuses</option>
-                <option value="open">Unreviewed</option>
-                <option value="done">Reviewed</option>
-                <option value="flag">Follow up</option>
-              </select>
-              <select id="origin" aria-label="Wording source">
-                <option value="all">All sources</option>
-                <option value="current">Selected</option>
-                <option value="phase">Phase 1</option>
-                <option value="option">Earlier option</option>
-                <option value="draft">Draft</option>
-              </select>
-            </div>
-          </div>
-          <div class="scroll" id="results"></div>
-          <div class="pager row between">
-            <button
-              class="ghost"
-              id="backPage"
-              aria-label="Previous page"
-              data-icon="left"
-            ></button
-            ><small id="page"></small
-            ><button
-              class="ghost"
-              id="nextPage"
-              aria-label="Next page"
-              data-icon="right"
-            ></button>
-          </div>
-        </aside>
-        <div>
-          <section id="empty" class="card" hidden>
-            <h2>No matches in this list</h2>
-            <button id="reset">Show all</button>
-          </section>
-          <section class="card" id="work" aria-label="Pronunciation comparison">
-            <div class="row nav between">
-              <div class="row tagline">
-                <span id="badge" class="flag"></span
-                ><small class="source" id="source"></small>
-              </div>
-              <div class="row">
-                <button
-                  id="prev"
-                  data-icon="left"
-                  aria-label="Previous item"
-                ></button
-                ><span class="counter" id="position"></span
-                ><button
-                  id="next"
-                  data-icon="right"
-                  aria-label="Next item"
-                ></button>
-              </div>
-            </div>
-            <div class="hero">
-              <div class="pictures" id="art"></div>
-              <div
-                class="english"
-                dir="ltr"
-                lang="en"
-                id="en"
-                aria-live="polite"
-              ></div>
-              <div id="place" class="muted" dir="ltr" lang="en"></div>
-              <p class="info" id="context"></p>
-              <div class="aux">
-                <button hidden id="alt"></button
-                ><button hidden id="phrase"></button>
-              </div>
-            </div>
-            <div class="pair" id="pair">
-              <button class="audio" id="a">
-                <span class="row"
-                  ><span class="play" data-icon="play"></span>Original</span
-                ><strong lang="ar" dir="rtl" id="before"></strong
-                ><span class="heard"></span>
-              </button>
-              <button class="audio" id="b">
-                <span class="row"
-                  ><span class="play" data-icon="play"></span
-                  ><span id="bLabel">With marks</span></span
-                ><strong lang="ar" dir="rtl" id="after"></strong
-                ><span class="heard"></span>
-              </button>
-            </div>
-            <div class="line">
-              <button class="primary" id="both"></button
-              ><button
-                id="stop"
-                data-icon="stop"
-                aria-label="Stop audio"
-                hidden
-              >
-                Stop
-              </button>
-            </div>
-            <div class="row between links">
-              <small id="result"></small
-              ><span id="msg" role="status" aria-live="polite"></span>
-            </div>
-            <div class="rule">
-              <div class="row between">
-                <h2 id="prompt">Which sounds clearer?</h2>
-                <small id="saved" class="done"></small>
-              </div>
-              <div class="choices">
-                <button id="chooseA" data-icon="check">Original</button
-                ><button id="chooseB" data-icon="check">Marked</button
-                ><button id="same" data-icon="equal">No difference</button
-                ><button id="flag" data-icon="flag">Follow up</button>
-              </div>
-              <details class="detail" id="edit">
-                <summary>Try another reading or leave a note</summary>
-                <label for="custom">Try different marks or wording</label>
-                <div class="row">
-                  <input
-                    id="custom"
-                    dir="rtl"
-                    lang="ar"
-                    maxlength="240"
-                  /><button
-                    id="preview"
-                    data-icon="play"
-                    aria-label="Play my suggestion"
-                  ></button>
-                </div>
-                <small id="spelling"></small>
-                <label for="note" style="display: block">Review note</label
-                ><textarea
-                  maxlength="1200"
-                  dir="auto"
-                  id="note"
-                  rows="2"
-                ></textarea
-                ><button class="primary" id="save">Save for review</button>
-              </details>
-            </div>
-          </section>
-          <div class="actions">
-            <button class="ghost" id="undo" data-icon="undo" disabled>
-              Undo</button
-            ><small id="action" role="status"></small
-            ><button id="import" class="ghost" data-icon="import">
-              Import review</button
-            ><input
-              type="file"
-              id="file"
-              hidden
-              accept="application/json,.json"
-            />
-          </div>
-        </div>
-      </div>
-      <footer>
-        <p>
-          Your decisions stay in this browser. Export a file to share them.
-          Nothing goes to Crowdin.
-        </p>
-        <details>
-          <summary>Artwork and licenses</summary>
-          <p dir="ltr" lang="en">
-            Rendered thumbnails from
-            <a href="https://github.com/cboard-org/cboard">Cboard</a>.
-            <a href="https://mulberrysymbols.org/">Mulberry Symbols</a> by Steve
-            Lee (originally Paxtoncrafts Charitable Trust),
-            <a href="https://creativecommons.org/licenses/by-sa/4.0/"
-              >CC BY-SA 4.0</a
-            >. <a href="https://arasaac.org/terms-of-use">ARASAAC</a> by Sergio
-            Palao, Government of Aragón,
-            <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
-              >CC BY-NC-SA 4.0</a
-            >. Thumbnails retain the respective licenses. Other artwork belongs
-            to its respective owners.
-          </p>
-        </details>
-      </footer>
+        <button id="continue">Keep going</button
+        ><button id="undoLast" data-icon="undo">Undo last choice</button>
+      </section>
+      <p id="storage" class="warn" hidden role="alert"></p>
     </main>
-    <dialog id="guide">
-      <div class="row between">
-        <h2>Reviewing Arabic pronunciation</h2>
-        <button id="close">Close</button>
+    <dialog id="context" aria-labelledby="meaning">
+      <div class="heading">
+        <h2 id="meaning"></h2>
+        <button data-close aria-label="Close" data-icon="close"></button>
       </div>
-      <p>
-        This is a volunteer review of Modern Standard Arabic for Cboard. All
-        changes are drafts. Start with Priorities. Check the symbol and English
-        meaning, then play both readings. The original plays first. Choose the
-        clearest one or select Follow up if neither works.
-      </p>
-      <p>
-        Playback uses an Arabic voice available on your device. The comparison
-        under the buttons refers to Majed on Mac. Your results may differ. Try
-        Majed and Zariyah if available. Voices marked ☁ may send text to a
-        speech service.
-      </p>
-      <p>
-        Phrases combine separate tiles. Controls help check readings where we
-        would keep the original. Trial marks may make a word sound worse. The
-        source describes the original text only. Every marked reading is for
-        review.
-      </p>
-      <p>
-        Search with or without vowel marks. Outside a form field, press Space to
-        play both, 1 or 2 for one reading, and the left or right arrow to move
-        between items.
-      </p>
-      <p>
-        Your progress is separate for each voice and speed. Export a file to
-        share with the Cboard team or to resume on another device. Import keeps
-        your existing decisions if the same item, voice and speed are already
-        saved.
-      </p>
+      <div id="gallery"></div>
+      <p id="place"></p>
+      <p id="cue"></p>
     </dialog>
-    <script>
-      const images = {};
-    </script>
-    <script src="catalog.js"></script>
-    <script src="images0.js"></script>
-    <script src="images1.js"></script>
-    <script src="images2.js"></script>
-    <script src="images3.js"></script>
-    <script src="images4.js"></script>
-    <script src="images5.js"></script>
-    <script src="app.js"></script>
+    <dialog id="settings" aria-labelledby="speechHeading">
+      <div class="heading">
+        <h2 id="speechHeading">Playback</h2>
+        <button data-close aria-label="Close" data-icon="close"></button>
+      </div>
+      <div id="voiceSelect">
+        <label for="voice">Arabic voice</label
+        ><select id="voice"></select>
+      </div>
+      <p class="warn" id="warning" hidden>
+        No Arabic voice listed. Install one in your speech settings and restart
+        your browser if needed.
+      </p>
+      <div id="voiceCheck" hidden>
+        <p>
+          Test your Android voice first. Your device may use an online speech
+          service.
+        </p>
+        <button class="link" id="testSpeech" data-icon="play">
+          Test Arabic · <bdi lang="ar">مرحبًا</bdi>
+        </button>
+        <p id="testResult" role="status"></p>
+        <button class="link" id="useSpeech" hidden>Yes, I heard Arabic</button>
+      </div>
+      <div id="playbackOptions">
+        <label for="speed">Speed</label
+        ><select id="speed">
+          <option value="1">Normal</option>
+          <option value=".8">Slow</option>
+          <option value=".65">Slower</option>
+        </select>
+        <p class="sub">
+          Reviews are saved separately for each voice and speed. Online voices
+          may send text to a speech service.
+        </p>
+        <label class="switch"
+          ><input type="checkbox" id="auto" />Play the next item after each
+          decision</label
+        >
+        <button class="primary" data-close>Done</button>
+      </div>
+    </dialog>
+    <noscript>Enable JavaScript to review pronunciations.</noscript>
   </body>
 </html>

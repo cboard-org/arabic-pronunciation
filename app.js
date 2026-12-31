@@ -1,6 +1,11 @@
 "use strict";
 const $ = (x) => document.getElementById(x),
   icons = {
+    moon: "M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z",
+    sun: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5",
+    speaker: "M4 9h4l5-4v14l-5-4H4zM17 9q3 3 0 6M20 5q6 7 0 14",
+    info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5M12 7.5v.2",
+    close: "M6 6l12 12M18 6L6 18",
     sound: "M3 10v4M7 6v12M12 3v18M17 7v10M21 10v4",
     play: "M7 4l12 8-12 8z",
     stop: "M6 6h12v12H6z",
@@ -8,12 +13,7 @@ const $ = (x) => document.getElementById(x),
     left: "M15 5l-7 7 7 7",
     right: "M9 5l7 7-7 7",
     undo: "M20 6v6h-6M20 12a8 8 0 10-1 5",
-    equal: "M5 9h14M5 15h14",
-    flag: "M5 21V4q4-2 8 0t7 0v10q-3 2-7 0t-8 0",
-    help: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17h.01",
-    search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
     export: "M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4",
-    import: "M12 15V3m-5 5 5-5 5 5M4 16v4h16v-4",
   };
 function icon(n) {
   return (
@@ -24,6 +24,15 @@ function icon(n) {
 }
 for (let e of document.querySelectorAll("[data-icon]"))
   e.insertAdjacentHTML("afterbegin", icon(e.dataset.icon));
+applyTheme();
+$("theme").onclick = () => {
+  themePreference =
+    document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme();
+  try {
+    localStorage.setItem("cboard-listen-theme", themePreference);
+  } catch {}
+};
 const put = (id, t) => ($(id).textContent = t),
   hide = (id, t) => ($(id).hidden = !!t),
   norm = (t) =>
@@ -32,21 +41,6 @@ const put = (id, t) => ($(id).textContent = t),
       .replace(/[ـً-ْٰ]/g, "")
       .toLowerCase()
       .trim();
-const labels = {
-  try: "Suggested marks",
-  review: "Needs a second listen",
-  word: "Check the meaning",
-  flag: "Flags",
-  keep: "Control",
-  phrase: "In a phrase",
-};
-const origins = {
-  phase: "Phase 1 suggestion",
-  current: "Selected wording",
-  draft: "Unsubmitted draft",
-  option: "Earlier alternative",
-  phrase: "Combined tiles",
-};
 const verdict = {
   a: "Original",
   b: "Marked",
@@ -54,62 +48,154 @@ const verdict = {
   flag: "Follow up",
   edit: "Note or edit",
 };
-const index = new Map(items.map((x) => [x.id, x])),
-  groups = {
-    top: "Priorities",
-    phrase: "Phrases",
-    try: "Suggested marks",
-    changed: "Changed on Majed",
-    review: "Needs a second listen",
-    flag: "Flags",
-    word: "Check meaning",
-    keep: "Controls",
-    alternative: "Other wordings",
-    board: "On a board",
-    all: "All items",
-  };
-const priorities = items
-  .filter((x) => !x.alias && x.kind !== "phrase")
-  .slice(0, 50);
-function member(x, g) {
-  return (
-    g === "all" ||
-    (g === "top"
-      ? priorities.includes(x)
-      : g === "changed"
-        ? x.changed
-        : g === "board"
-          ? !!x.where
-          : g === "alternative"
-            ? x.alias
-            : g === x.kind)
-  );
-}
-for (let [key, name] of Object.entries(groups))
-  $("group").add(
-    new Option(
-      name + " (" + items.filter((x) => member(x, key)).length + ")",
-      key,
-    ),
-  );
-for (let x of items)
-  x.search = norm([x.a, x.b, x.en, x.cat, x.where].join(" "));
-let returnTo = null,
-  records = new Map(),
+
+const images = {},
+  index = new Map(items.map((x) => [x.id, x]));
+// Compare meaning and person, then check how the same words join in speech.
+const starterIds = [
+  "2068",
+  "2895",
+  "249",
+  "727",
+  "2313",
+  "2327",
+  "2318",
+  "1259",
+  "1716",
+  "1738",
+  "2099",
+  "427",
+  "501",
+  "646",
+  "2809",
+  "1907",
+  "2011",
+  "2104",
+  "2937",
+  "290",
+  "1861",
+  "1878",
+  "37",
+  "75",
+  "78",
+  "1249",
+  "1250",
+  "2330",
+  "2238",
+  "3023",
+  "4",
+  "355",
+  "739",
+  "2152",
+  "2321",
+  "2543",
+  "2205",
+  "48",
+  "3017",
+  "1720",
+  "p4",
+  "p8",
+  "p10",
+  "p15",
+  "p16",
+  "p23",
+  "p32",
+  "p42",
+  "p54",
+  "p59",
+];
+const priorities = starterIds.map((id) => index.get(id));
+// Keep optional comparisons as manageable as the starter, with audible changes first.
+const remaining = items
+  .filter((x) => isPair(x) && !priorities.includes(x))
+  .sort((a, b) => Number(b.changed) - Number(a.changed));
+const sets = [priorities];
+for (let i = 0; i < remaining.length; i += 50)
+  sets.push(remaining.slice(i, i + 50));
+const gloss = {
+  727: "I need the toilet",
+  2313: "Backache",
+  2327: "Stomach ache",
+  2318: "A cut",
+  2117: "Back (body)",
+  2152: "Gums",
+  37: "I went by…",
+  4: "And",
+  290: "Tiger",
+  48: "Please",
+  2895: "Who?",
+  2903: "Who?",
+  2809: "My grandfather",
+  75: "I had a great time",
+  78: "Nice to meet you",
+  1716: "I eat",
+  1249: "I enter",
+  1250: "I leave",
+  2330: "I’m vomiting",
+  2238: "I wash my hands",
+  3023: "I hop on one leg",
+  355: "I draw",
+  739: "I write",
+  2543: "I enter through the door",
+  2205: "I take a bath",
+  3017: "I dance",
+  1720: "I add salt",
+  p0: "I want carrots",
+  p1: "I eat carrots",
+  p2: "I want carrot soup",
+  p3: "I saw a camel",
+  p4: "Who are you?",
+  p7: "Carrots, please",
+  p8: "I want carrots, please",
+  p9: "I need the bathroom",
+  p10: "I need the toilet",
+  p12: "I have a backache",
+  p13: "I have a stomach ache",
+  p14: "I have a cut",
+  p15: "My back hurts",
+  p16: "My stomach hurts",
+  p19: "I’m vomiting",
+  p21: "I want rice",
+  p22: "I want salad",
+  p23: "I want dates",
+  p24: "I want sweetcorn",
+  p25: "I want a knife",
+  p26: "I want salt",
+  p27: "I enter",
+  p28: "I leave",
+  p29: "I play basketball",
+  p32: "I wash my hands",
+  p34: "I enter through the door",
+  p36: "I go before my grandfather",
+  p37: "I want the comb",
+  p38: "I saw my grandfather",
+  p40: "I want a shape puzzle",
+  p42: "I hop on one leg",
+  p43: "I need the toilet, please",
+  p44: "I press the button",
+  p48: "Who is he?",
+  p49: "Who is she?",
+  p50: "I saw carrots",
+  p51: "I like carrots",
+  p54: "I need water",
+  p57: "I want rice",
+  p58: "I climb",
+  p59: "I want rice and carrots",
+};
+const meaning = (x) => gloss[x.id] || x.en;
+const storeKey = "cboard-listen-" + revision,
+  synth = window.speechSynthesis;
+let records = new Map(),
   last = [],
-  drafts = new Map(),
-  page = 0,
-  queue = [],
+  queue = priorities,
   current = null,
-  heard = new Set(),
-  synth = window.speechSynthesis,
   voices = [],
+  heard = new Set(),
+  playing = null,
   token = 0,
   timer,
   pause,
-  playing = null;
-const per = 30,
-  storeKey = "cboard-listen-" + revision;
+  autoplay;
 function recordKey(id, v, r) {
   return JSON.stringify([id, v, r]);
 }
@@ -183,7 +269,27 @@ function readFile(d) {
 }
 function serialize() {
   return JSON.stringify(
-    { revision, decisions: [...records.values()] },
+    {
+      revision,
+      decisions: [...records.values()].map((r) => {
+        const x = index.get(r.id);
+        const keyFor = (id) => symbolKeys[Number(id.replace(/^a/, ""))];
+        const keys = x.parts
+          ? { parts: x.parts.map(keyFor) }
+          : { key: keyFor(x.id) };
+        // A preference is not permission to publish, and a phrase is never a translation key.
+        return {
+          ...r,
+          ...keys,
+          preferredText:
+            r.choice === "b" || r.choice === "same"
+              ? r.b
+              : r.choice === "a"
+                ? r.a
+                : null,
+        };
+      }),
+    },
     null,
     2,
   );
@@ -204,91 +310,93 @@ try {
 }
 function persist() {
   try {
-    if (!lock) localStorage.setItem(storeKey, serialize());
+    if (!lock)
+      localStorage.setItem(
+        storeKey,
+        JSON.stringify({ revision, decisions: [...records.values()] }),
+      );
   } catch (e) {
     trouble("Could not save in this browser. Export your work before leaving.");
   }
 }
-function stop() {
-  token++;
-  clearTimeout(timer);
-  clearTimeout(pause);
-  if (playing && synth) synth.cancel();
-  playing = null;
-  for (let id of ["a", "b", "preview"]) $(id).classList.remove("active");
-  hide("stop", true);
+const dialog = () => document.querySelector("dialog[open]");
+const reviewed = (x) =>
+  records.get(recordKey(x.id, voiceName(), $("speed").value));
+
+function status(message) {
+  put("msg", message);
+  hide("undo", !last.length);
 }
-function play(ids) {
+function openDialog(id) {
   stop();
-  let v = voice(),
-    x = current;
-  const id = token;
-  if (!v || !synth) {
-    put("msg", "Choose an Arabic voice first.");
-    return;
-  }
-  const finishError = () => {
-    if (token === id) {
+  dialog()?.close();
+  $(id).showModal();
+}
+for (const d of document.querySelectorAll("dialog")) {
+  for (const button of d.querySelectorAll("[data-close]"))
+    button.onclick = () => d.close();
+  d.addEventListener("close", () => {
+    if (!dialog()) stop();
+  });
+  d.addEventListener("click", (e) => {
+    const r = d.getBoundingClientRect();
+    if (
+      e.target === d &&
+      (e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom)
+    )
+      d.close();
+  });
+}
+let confirmed = false;
+const deviceVoice = {
+  name: "Device Arabic",
+  lang: "ar",
+  voiceURI: "device-ar",
+  localService: false,
+};
+$("testSpeech").onclick = () => {
+  stop();
+  const stamp = token;
+  hide("useSpeech", true);
+  put("testResult", "Listening test…");
+  const fail = () => {
+    if (stamp === token) {
       stop();
-      put("msg", "Playback failed. Try a different voice.");
+      put(
+        "testResult",
+        "Install an Arabic voice in Android speech settings, then try again.",
+      );
     }
   };
-  function next(i) {
-    if (token !== id || x !== current) return;
-    if (i === ids.length) {
-      stop();
-      put("msg", "Playback complete");
-      return;
-    }
-    let n = ids[i],
-      t = n === "preview" ? $("custom").value.trim() : x[n];
-    if (!t) {
-      stop();
-      put("msg", "Enter a word first.");
-      return;
-    }
-    try {
-      const u = new SpeechSynthesisUtterance(t);
-      u.lang = v.lang;
-      u.voice = v;
-      u.rate = Number($("speed").value);
-      playing = u;
-      $(n).classList.add("active");
-      hide("stop", false);
-      put(
-        "msg",
-        n === "a"
-          ? "Playing original…"
-          : n === "b"
-            ? "Playing marked version…"
-            : "Playing your text…",
-      );
-      timer = setTimeout(finishError, 22000);
-      u.onerror = () => {
-        if (u === playing) finishError();
-      };
-      u.onend = () => {
-        if (token !== id || u !== playing) return;
-        clearTimeout(timer);
-        $(n).classList.remove("active");
-        heard.add(n);
-        refreshHeard();
-        pause = setTimeout(() => next(i + 1), i + 1 === ids.length ? 0 : 450);
-      };
-      synth.speak(u);
-    } catch (e) {
-      finishError();
-    }
+  try {
+    const u = new SpeechSynthesisUtterance("مَرْحَبًا");
+    u.lang = "ar";
+    playing = { id: "test", u };
+    u.onend = () => {
+      if (stamp !== token) return;
+      clearTimeout(timer);
+      playing = null;
+      put("testResult", "Did you hear “marḥaban” clearly?");
+      hide("useSpeech", false);
+    };
+    u.onerror = fail;
+    timer = setTimeout(fail, 12000);
+    synth.speak(u);
+  } catch (e) {
+    fail();
   }
-  next(0);
-}
-function refreshHeard() {
-  for (let n of ["a", "b"])
-    $(n).querySelector(".heard").innerHTML = heard.has(n) ? icon("check") : "";
-}
+};
+$("useSpeech").onclick = () => {
+  confirmed = true;
+  loadVoices();
+  $("settings").close();
+};
 function loadVoices() {
-  let prev = $("voice").value;
-  const priority = (v) =>
+  const old = $("voice").value;
+  const rank = (v) =>
     /ma[jg]ed|ماجد/i.test(v.name)
       ? 0
       : /zariyah/i.test(v.name)
@@ -301,296 +409,285 @@ function loadVoices() {
       ? synth
           .getVoices()
           .filter((v) => /^ar(?:[-_]|$)/i.test(v.lang))
-          .sort((a, b) => priority(a) - priority(b))
+          .sort((a, b) => rank(a) - rank(b))
       : [];
-  $("voice").replaceChildren();
-  for (let v of voices)
-    $("voice").add(
-      new Option(
-        v.name + " · " + v.lang + (v.localService ? "" : " ☁"),
-        v.voiceURI,
-      ),
-    );
-  if (voices.some((v) => v.voiceURI === prev)) $("voice").value = prev;
+  if (!voices.length && confirmed) voices = [deviceVoice];
+  hide(
+    "voiceCheck",
+    voices.length ||
+      !synth ||
+      !window.SpeechSynthesisUtterance ||
+      !/android/i.test(navigator.userAgent),
+  );
+  $("voice").replaceChildren(
+    ...voices.map(
+      (v) =>
+        new Option(
+          v.name +
+            " · " +
+            v.lang +
+            (v === deviceVoice
+              ? " · system"
+              : v.localService
+                ? ""
+                : " · online"),
+          v.voiceURI,
+        ),
+    ),
+  );
+  if (voices.some((v) => v.voiceURI === old)) $("voice").value = old;
   if (!voices.length) $("voice").add(new Option("No Arabic voice", ""));
   $("voice").disabled = !voices.length;
-  hide("warning", voices.length);
-  put(
-    "warning",
-    "No Arabic voice found. Add an Arabic voice in your device’s speech settings and reload, or try another browser. You can still browse and save notes.",
+  hide("voiceSelect", !voices.length);
+  hide("playbackOptions", !voices.length);
+  hide("warning", voices.length || !$("voiceCheck").hidden);
+  if (!current || old !== $("voice").value) changeVoice(!old);
+}
+function changeVoice(resume = false) {
+  put("voiceName", voice()?.name || "Set up voice");
+  $("audioSettings").setAttribute(
+    "aria-label",
+    "Playback settings · " + voiceName(),
   );
-  if (!current || prev !== $("voice").value) refresh(prev ? current?.id : null);
-}
-function selection() {
-  let q = norm($("query").value),
-    g = $("group").value,
-    s = $("origin").value;
-  return items.filter(
-    (x) =>
-      member(x, g) &&
-      (!q || x.search.includes(q)) &&
-      (s === "all" || s === x.src),
-  );
-}
-function refresh(id, offset = 0) {
-  let all = selection(),
-    n = all.filter(done).length,
-    f = $("filter").value;
-  $("progress").max = all.length || 1;
-  $("progress").value = n;
-  put("progressText", n + " of " + all.length + " reviewed");
-  queue = all.filter(
-    (x) =>
-      f === "any" ||
-      (f === "open"
-        ? !done(x)
-        : f === "done"
-          ? done(x)
-          : ["flag", "edit"].includes(
-              records.get(recordKey(x.id, voiceName(), $("speed").value))
-                ?.choice,
-            )),
-  );
-  put("count", queue.length + " items");
-  hide("empty", queue.length);
-  hide("work", !queue.length);
-  let pos = queue.findIndex((x) => x.id === id);
-  if (!id && !$("query").value && f === "any")
-    pos = queue.findIndex((x) => !done(x));
-  if (pos < 0) pos = Math.min(offset, queue.length - 1);
-  show(pos);
-}
-function picture(parent, x) {
-  let el = document.createElement("img");
-  el.alt = "";
-  el.src = images[x];
-  parent.append(el);
-}
-function listing() {
-  let box = $("results");
-  box.replaceChildren();
-  let start = page * per;
-  for (let x of queue.slice(start, start + per)) {
-    const button = document.createElement("button");
-    button.className = "entry";
-    button.onclick = () => show(queue.indexOf(x), true);
-    if (current === x) button.setAttribute("aria-current", "true");
-    let thumb = document.createElement("span");
-    thumb.className = "thumb";
-    if (x.pic[0]) picture(thumb, x.pic[0]);
-    else thumb.innerHTML = icon("sound");
-    let desc = document.createElement("span");
-    desc.className = "grow";
-    let a = document.createElement("b");
-    a.lang = "ar";
-    a.dir = "rtl";
-    a.textContent = x.a;
-    let b = document.createElement("small");
-    b.dir = "ltr";
-    b.lang = "en";
-    b.textContent = x.en + (x.alias ? " · ↔" : "");
-    desc.append(a, b);
-    button.append(thumb, desc);
-    if (done(x)) {
-      button.insertAdjacentHTML("beforeend", icon("check"));
-      button.setAttribute("aria-label", x.a + ", reviewed");
+  if (resume) {
+    queue = sets.find((set) => !set.every(done)) || sets[sets.length - 1];
+    const next = queue.find((x) => !done(x));
+    if (!next || (queue !== priorities && !queue.some(done))) {
+      queue = next ? sets[sets.indexOf(queue) - 1] : queue;
+      current = queue[queue.length - 1];
+      finishList();
+      return;
     }
-    box.append(button);
-  }
-  $("backPage").disabled = !page;
-  $("nextPage").disabled = start + per >= queue.length;
-  put(
-    "page",
-    queue.length
-      ? start + 1 + " – " + Math.min(start + per, queue.length)
-      : "—",
-  );
-  let active = box.querySelector("[aria-current]");
-  if (active)
-    box.scrollTop = Math.max(0, active.offsetTop - box.clientHeight / 2 + 35);
+    show(next);
+  } else show(current);
 }
-function show(pos, collapse = false) {
+$("audioSettings").onclick = () => openDialog("settings");
+for (const n of ["voice", "speed"]) $(n).onchange = () => changeVoice();
+function playerLabel() {
+  const busy = !!playing;
+  const text = busy ? "Stop" : !voice() ? "Set up voice" : "Play both";
+  $("both").innerHTML = icon(busy ? "stop" : "play") + text;
+}
+function stop() {
+  token++;
+  clearTimeout(timer);
+  clearTimeout(pause);
+  clearTimeout(autoplay);
+  const old = playing;
+  playing = null;
+  if (old && synth) synth.cancel();
+  for (const id of ["a", "b"]) $(id).classList.remove("active");
+  if (current) playerLabel();
+}
+function enableVotes() {
+  const ready = heard.size === 2;
+  for (const id of ["chooseA", "chooseB"])
+    $(id).setAttribute("aria-disabled", String(!ready));
+  for (const id of ["a", "b"]) $(id).classList.toggle("heard", heard.has(id));
+}
+function play(ids) {
   stop();
-  heard.clear();
-  refreshHeard();
-  put("msg", "");
-  current = queue[pos];
-  page = Math.max(0, Math.floor(pos / per));
-  listing();
-  if (collapse) toggle(false);
-  if (!current) return;
-  $("work").setAttribute("aria-label", "Review " + current.en);
-  const x = current,
-    pair = isPair(x),
-    saved = records.get(key()),
-    d = drafts.get(x.id) || saved;
-  put("position", pos + 1 + " / " + queue.length);
-  $("prev").disabled = pos <= 0;
-  $("next").disabled = pos >= queue.length - 1;
-  put("badge", labels[x.kind]);
-  $("badge").classList.toggle("test", ["review", "word"].includes(x.kind));
-  put("source", origins[x.src] + (x.alias ? " · alternative" : ""));
-  put("en", x.en);
-  put("place", x.where || x.cat);
-  put(
-    "context",
-    x.tip ||
-      (x.kind === "review"
-        ? "This is a trial. Check the meaning and listen for any new pronunciation issues."
-        : ""),
-  );
-  const pics = $("art");
-  pics.replaceChildren();
-  pics.classList.toggle("multi", x.pic.length > 1);
-  for (let f of x.pic) picture(pics, f);
-  hide("alt", !x.other);
-  if (x.other) {
-    put(
-      "alt",
-      (x.alias ? "Selected wording" : "Other wording") +
-        " · " +
-        index.get(x.other).a,
-    );
-    $("alt").onclick = () => jump(x.other);
+  if (!voice()) {
+    openDialog("settings");
+    return;
   }
-  const phrase = items.find((t) => t.parts?.includes(x.id));
-  hide("phrase", !phrase && !x.parts);
-  if (phrase) {
-    put("phrase", "Hear in a phrase");
-    $("phrase").onclick = () => {
-      returnTo = {
-        id: x.id,
-        group: $("group").value,
-        filter: $("filter").value,
-        origin: $("origin").value,
-        query: $("query").value,
+  const stamp = token,
+    x = current;
+  status("");
+  const error = (message) => {
+    if (stamp !== token) return;
+    stop();
+    status(message);
+  };
+  function say(i) {
+    if (stamp !== token || x !== current) return;
+    const id = ids[i],
+      text = x[id];
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = voice().lang.replace("_", "-").split("_")[0];
+      if (voice() !== deviceVoice) u.voice = voice();
+      u.rate = Number($("speed").value);
+      playing = { id, u };
+      playerLabel();
+      $(id).classList.add("active");
+      put(
+        "announcer",
+        id === "a" ? "Playing original" : "Playing marked reading",
+      );
+      timer = setTimeout(
+        () => error("No audio. Try a different voice."),
+        22000,
+      );
+      u.onerror = () => {
+        if (playing?.u === u) error("Playback failed. Try another voice.");
       };
-      jump(phrase.id);
+      u.onend = () => {
+        if (stamp !== token || playing?.u !== u) return;
+        clearTimeout(timer);
+        $(id).classList.remove("active");
+        heard.add(id);
+        enableVotes();
+        if (i + 1 < ids.length) pause = setTimeout(() => say(i + 1), 380);
+        else {
+          playing = null;
+          playerLabel();
+          put("announcer", "Playback complete");
+        }
+      };
+      synth.speak(u);
+    } catch (e) {
+      error("Playback failed. Try another voice.");
+    }
+  }
+  say(0);
+}
+function togglePlay() {
+  if (playing) stop();
+  else play(["a", "b"]);
+}
+$("both").onclick = togglePlay;
+for (const id of ["a", "b"])
+  $(id).onclick = () => (playing?.id === id ? stop() : play([id]));
+function picture(parent, file) {
+  const image = new Image();
+  image.alt = "";
+  image.width = 176;
+  image.height = 176;
+  if (images[file]) image.src = images[file];
+  else image.dataset.file = file;
+  parent.append(image);
+}
+// Let playback start before the artwork collection has downloaded.
+function loadPictures() {
+  for (let n = 0; n < 6; n++) {
+    const script = document.createElement("script");
+    script.src = "images" + n + ".js";
+    script.onload = () => {
+      for (const img of document.querySelectorAll("img[data-file]")) {
+        const src = images[img.dataset.file];
+        if (src) {
+          img.src = src;
+          delete img.dataset.file;
+        }
+      }
     };
+    document.head.append(script);
   }
-  if (x.parts) {
-    put("phrase", "Back to the symbol");
-    $("phrase").onclick = () => {
-      if (returnTo && x.parts.includes(returnTo.id)) {
-        for (let n of ["group", "filter", "origin", "query"])
-          $(n).value = returnTo[n];
-        refresh(returnTo.id);
-        returnTo = null;
-      } else
-        jump(
-          x.parts.find((k) => index.get(k).changed) ||
-            x.parts[x.parts.length - 1],
-        );
-    };
+}
+function progress() {
+  $("export").disabled = $("download").disabled = !records.size;
+  $("export").title = "Download " + records.size + " saved decisions as JSON";
+  const n = queue.filter(done).length;
+  put(
+    "listName",
+    queue === priorities ? "Starter 50" : "Set " + (sets.indexOf(queue) + 1),
+  );
+  $("progress").max = queue.length;
+  $("progress").value = n;
+  $("progressText").innerHTML =
+    n + " / " + queue.length + "<span> reviewed</span>";
+  $("progress").setAttribute(
+    "aria-valuetext",
+    n + " of " + queue.length + " reviewed",
+  );
+  return n;
+}
+function fitText() {
+  if (!current) return;
+  const title = $("en");
+  title.style.fontSize = "";
+  let titleSize = parseFloat(getComputedStyle(title).fontSize);
+  while (title.offsetHeight > $("details").clientHeight && titleSize > 13)
+    title.style.fontSize = --titleSize + "px";
+  const nodes = [$("before"), $("after")];
+  for (const el of nodes) el.style.fontSize = "";
+  let size = parseFloat(getComputedStyle(nodes[0]).fontSize);
+  const fits = () =>
+    nodes.every(
+      (el) =>
+        !el.offsetWidth ||
+        (el.scrollHeight <=
+          el.parentNode.clientHeight -
+            parseFloat(getComputedStyle(el.parentNode).gridTemplateRows) -
+            3 &&
+          el.scrollWidth <= el.clientWidth + 1),
+    );
+  while (!fits() && size > 15) {
+    size -= 1;
+    for (const el of nodes) el.style.fontSize = size + "px";
   }
-  const cue = $("context");
-  if (cue.textContent) {
-    const parts = cue.textContent.split(/([ء-يً-ْٰ]+(?: [ء-يً-ْٰ]+)*)/g);
-    cue.replaceChildren();
-    parts.forEach((t, i) => {
-      if (i % 2) {
-        const b = document.createElement("bdi");
-        b.dir = "rtl";
-        b.lang = "ar";
-        b.textContent = t;
-        cue.append(b);
-      } else cue.append(t);
-    });
-  }
+}
+function show(x, message = "") {
+  stop();
+  current = x;
+  heard.clear();
+  hide("work", false);
+  hide("complete", true);
+  progress();
+  $("prev").disabled = x === priorities[0];
+  const atEnd = x === queue[queue.length - 1];
+  $("next").disabled = false;
+  $("next").title = atEnd ? "Finish list" : "Skip to next item";
+  $("next").setAttribute("aria-label", $("next").title);
+  put("en", meaning(x));
+  $("en").classList.toggle("long", meaning(x).length > 17);
+  $("details").setAttribute(
+    "aria-label",
+    meaning(x) + " · meaning and context",
+  );
+  $("art").replaceChildren();
+  const pictures = x.parts ? x.pic : x.pic.slice(0, 1);
+  for (const f of pictures) picture($("art"), f);
+  if (!pictures.length) $("art").innerHTML = icon("sound");
   put("before", x.a);
   put("after", x.b);
-  hide("b", !pair);
-  $("pair").style.gridTemplateColumns = pair ? "" : "1fr";
-  for (let n of ["a", "b"]) $(n).classList.toggle("long", x[n].length > 15);
-  put(
-    "bLabel",
-    x.kind === "review" || x.kind === "keep" ? "Trial marks" : "With marks",
-  );
-  $("both").innerHTML = icon("sound") + (pair ? "Play both" : "Play original");
-  hide("both", !pair);
-  for (let id of ["a", "b", "both", "preview"]) $(id).disabled = !voice();
-  put(
-    "result",
-    !pair
-      ? "Single reading for review"
-      : x.changed
-        ? "Audio changed on Majed · Mac"
-        : "Identical audio in the Majed test on Mac",
-  );
-  $("chooseA").innerHTML = icon("check") + (pair ? "Original" : "Sounds right");
-  put(
-    "prompt",
-    pair ? "Which sounds clearer?" : "Does this reading fit the meaning?",
-  );
-  put("saved", saved ? "Your choice · " + verdict[saved.choice] : "");
-  for (let [id, c] of [
-    ["chooseA", "a"],
-    ["chooseB", "b"],
-    ["same", "same"],
-    ["flag", "flag"],
-  ]) {
-    let el = $(id);
-    el.setAttribute("aria-pressed", String(saved?.choice === c));
-    el.disabled = c !== "flag" && !voice();
-    el.onclick = () => decide(c);
-    el.hidden = !pair && ["b", "same"].includes(c);
+  const saved = reviewed(x);
+  for (const [id, c] of Object.entries({ chooseA: "a", chooseB: "b" })) {
+    $(id).setAttribute("aria-pressed", String(saved?.choice === c));
   }
-  $("edit").open = !!(d?.note || d?.custom);
-  $("custom").value = d?.custom || "";
-  $("note").value = d?.note || "";
-  checkSpelling();
-}
-function checkSpelling() {
-  let s = $("custom").value.trim();
-  put(
-    "spelling",
-    s
-      ? norm(s) === norm(current.a)
-        ? "The underlying spelling is unchanged."
-        : "Letters changed too. This will be recorded as a wording change."
-      : "",
+  playerLabel();
+  enableVotes();
+  fitText();
+  status(
+    message ||
+      (!voice()
+        ? "An Arabic voice is needed to listen."
+        : saved
+          ? "Saved · " + verdict[saved.choice]
+          : x.alias
+            ? "Alternative wording"
+            : ""),
   );
-  $("spelling").className = s && norm(s) !== norm(current.a) ? "warn" : "";
+  put("announcer", "");
 }
-function toggle(b) {
-  $("list").classList.toggle("open", b);
-  $("menu").setAttribute("aria-expanded", String(b));
+function move(by) {
+  if ($("work").hidden) {
+    if (by < 0) show(current);
+    return;
+  }
+  if (by < 0 && current === queue[0] && queue !== priorities) {
+    queue = sets[sets.indexOf(queue) - 1];
+    show(queue[queue.length - 1]);
+    return;
+  }
+  const x = queue[queue.indexOf(current) + by];
+  if (x) show(x);
+  else if (by > 0) finishList();
 }
-function jump(id) {
-  $("group").value = "all";
-  $("origin").value = "all";
-  $("filter").value = "any";
-  $("query").value = "";
-  toggle(false);
-  refresh(id);
-}
+$("prev").onclick = () => move(-1);
+$("next").onclick = () => move(1);
+window.addEventListener("resize", fitText);
 function decide(choice) {
-  let x = current,
-    k = key();
-  if (!x) return;
-  if (
-    ["a", "b", "same"].includes(choice) &&
-    (!heard.has("a") || (isPair(x) && !heard.has("b")))
-  ) {
-    put(
-      "msg",
-      isPair(x) ? "Listen to both readings before choosing." : "Listen first.",
-    );
+  if (heard.size !== 2) {
+    status("Listen to both first.");
     return;
   }
-  let note = $("note").value.trim(),
-    custom = $("custom").value.trim();
-  if (choice === "edit" && !note && !custom) {
-    put("msg", "Enter a suggestion or a note.");
-    return;
-  }
-  let pos = queue.indexOf(x),
-    next = queue
-      .slice(pos + 1)
-      .concat(queue.slice(0, pos))
-      .find((y) => !done(y));
-  last.push([k, records.get(k), x.id]);
-  $("undo").disabled = false;
+  const x = current,
+    k = key(),
+    old = records.get(k);
+  stop();
+  last.push({ k, old, x, queue });
   records.set(k, {
     id: x.id,
     meaning: x.en,
@@ -600,85 +697,83 @@ function decide(choice) {
     choice,
     voice: voiceName(),
     rate: $("speed").value,
-    note,
-    custom,
-    lettersChanged: !!custom && norm(custom) !== norm(x.a),
+    note: old?.note || "",
+    custom: old?.custom || "",
+    lettersChanged: old?.lettersChanged || false,
     time: new Date().toISOString(),
   });
-  drafts.delete(x.id);
   persist();
-  refresh(next?.id || x.id, pos);
-  put(
-    "action",
-    "Saved · " +
-      x.a +
-      " · " +
-      verdict[choice] +
-      (next ? "" : " · List complete"),
-  );
-}
-$("undo").onclick = () => {
-  let [k, row, id] = last.pop();
-  if (row) records.set(k, row);
-  else records.delete(k);
-  persist();
-  $("undo").disabled = !last.length;
-  refresh(id);
-  if (current?.id !== id) jump(id);
-  put("action", "Last decision undone");
-};
-$("query").oninput = () => {
-  $("group").value = "all";
-  $("filter").value = "any";
-  $("origin").value = "all";
-  refresh();
-};
-for (let n of ["group", "origin", "filter"])
-  $(n).onchange = () => {
-    if (n === "group") $("query").value = "";
-    refresh();
-  };
-for (let n of ["voice", "speed"]) $(n).onchange = () => refresh(current?.id);
-$("prev").onclick = () => show(queue.indexOf(current) - 1);
-$("next").onclick = () => show(queue.indexOf(current) + 1);
-$("nextPage").onclick = () => {
-  page++;
-  listing();
-  $("results").scrollTop = 0;
-};
-$("backPage").onclick = () => {
-  page--;
-  listing();
-  $("results").scrollTop = 0;
-};
-for (let n of ["a", "b", "preview"]) $(n).onclick = () => play([n]);
-$("both").onclick = () => play(isPair(current) ? ["a", "b"] : ["a"]);
-$("stop").onclick = () => {
-  stop();
-  put("msg", "Stopped");
-};
-$("menu").onclick = () => toggle(!$("list").classList.contains("open"));
-$("reset").onclick = () => jump(items[0].id);
-$("help").onclick = () => {
-  stop();
-  $("guide").showModal();
-};
-$("close").onclick = () => $("guide").close();
-for (let n of ["note", "custom"])
-  $(n).oninput = () => {
-    drafts.set(current.id, {
-      note: $("note").value,
-      custom: $("custom").value,
-    });
-    checkSpelling();
-  };
-$("save").onclick = () => decide("edit");
-$("export").onclick = () => {
-  if (
-    drafts.size &&
-    !confirm("Some notes are unsaved. Export saved decisions only?")
-  )
+  const next = queue.slice(queue.indexOf(x) + 1).find((y) => !done(y));
+  if (!next) {
+    finishList();
     return;
+  }
+  show(next, "Saved · " + verdict[choice]);
+  $("both").focus({ preventScroll: true });
+  if ($("auto").checked && voice()) autoplay = setTimeout(togglePlay, 260);
+}
+$("chooseA").onclick = () => decide("a");
+$("chooseB").onclick = () => decide("b");
+function nextSet() {
+  return sets
+    .slice(sets.indexOf(queue) + 1)
+    .find((set) => set.some((x) => !done(x)));
+}
+function finishList() {
+  stop();
+  const count = progress();
+  hide("work", true);
+  hide("complete", false);
+  $("prev").disabled = false;
+  $("next").disabled = true;
+  put("headline", count === queue.length ? "Set complete" : "End of set");
+  put(
+    "summary",
+    count +
+      " of " +
+      queue.length +
+      " reviewed." +
+      (records.size ? " Send the exported file to Cboard." : ""),
+  );
+  hide("continue", !nextSet());
+  hide("undoLast", !last.length);
+  $(records.size ? "download" : "continue").focus({ preventScroll: true });
+}
+$("continue").onclick = () => {
+  queue = nextSet();
+  show(queue.find((x) => !done(x)));
+};
+function undo() {
+  const z = last.pop();
+  if (!z) return;
+  if (z.old) records.set(z.k, z.old);
+  else records.delete(z.k);
+  persist();
+  queue = z.queue;
+  show(z.x, "Last decision undone");
+}
+$("undo").onclick = $("undoLast").onclick = undo;
+function context() {
+  const x = current;
+  put("meaning", x.en);
+  put("place", x.where || x.cat);
+  $("gallery").replaceChildren();
+  $("gallery").classList.toggle("many", x.pic.length > 4);
+  for (const f of x.pic) picture($("gallery"), f);
+  $("cue").replaceChildren();
+  x.tip.split(/([ء-يً-ْٰ]+(?: [ء-يً-ْٰ]+)*)/g).forEach((t, i) => {
+    if (i % 2) {
+      const b = document.createElement("bdi");
+      b.dir = "rtl";
+      b.lang = "ar";
+      b.textContent = t;
+      $("cue").append(b);
+    } else $("cue").append(t);
+  });
+  openDialog("context");
+}
+$("details").onclick = context;
+$("download").onclick = $("export").onclick = () => {
   let link = document.createElement("a");
   link.href = URL.createObjectURL(
     new Blob([serialize()], { type: "application/json" }),
@@ -690,56 +785,24 @@ $("export").onclick = () => {
     URL.revokeObjectURL(link.href);
     link.remove();
   }, 15000);
-  put("action", "Decisions exported · " + records.size);
-};
-$("import").onclick = () => $("file").click();
-$("file").onchange = async () => {
-  try {
-    let file = $("file").files[0];
-    if (!file) return;
-    if (file.size > 25000000) throw Error();
-    let incoming = readFile(JSON.parse(await file.text())),
-      n = 0;
-    for (let [k, r] of incoming)
-      if (!records.has(k)) {
-        records.set(k, r);
-        n++;
-      }
-    persist();
-    refresh(current?.id);
-    put("action", "Imported " + n + " · Already saved " + (incoming.size - n));
-  } catch (e) {
-    put("action", "Import failed. Check the file and list version.");
-  } finally {
-    $("file").value = "";
-  }
 };
 document.addEventListener("keydown", (e) => {
-  if (
-    !current ||
-    $("guide").open ||
-    e.altKey ||
-    e.metaKey ||
-    e.ctrlKey ||
-    e.target.closest("input,button,textarea,select,summary,a")
-  )
-    return;
-  const id = {
-    ArrowLeft: "prev",
-    ArrowRight: "next",
-    1: "a",
-    2: "b",
-    "١": "a",
-    "٢": "b",
-    " ": isPair(current) ? "both" : "a",
-    Escape: "stop",
-  }[e.key];
-  if (id && !$(id).hidden) {
+  if (dialog() || e.altKey || e.metaKey || e.ctrlKey) return;
+  if (e.key === "Escape") stop();
+  else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
     e.preventDefault();
-    $(id).click();
+    move(e.key === "ArrowRight" ? 1 : -1);
+  } else if (
+    !$("work").hidden &&
+    e.key === " " &&
+    !e.target.closest("button")
+  ) {
+    e.preventDefault();
+    if (!e.repeat) togglePlay();
   }
 });
-if (synth && synth.addEventListener)
-  synth.addEventListener("voiceschanged", loadVoices);
+synth?.addEventListener("voiceschanged", loadVoices);
 window.addEventListener("pagehide", stop);
 loadVoices();
+document.documentElement.classList.add("ready");
+loadPictures();
