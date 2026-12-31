@@ -6,7 +6,7 @@ Help check how [Cboard](https://github.com/cboard-org/cboard) speaks Modern Stan
 
 ## Listen and choose
 
-1. Tap **Play both**. You’ll hear the original, then the version with Arabic vowel marks. Tap either Arabic reading to replay it. The English name opens more context.
+1. Tap **Play both**. You’ll hear the original, then the version with Arabic vowel marks. Tap either Arabic reading to replay it. When a word has more than one meaning, look for a short hint under the English name.
 2. Choose the clearer reading for the picture. If both sound good, choose **marked**. If neither works, the right arrow skips without saving a vote. **Undo** reverses the last choice.
 3. Tap **Export** to download your JSON file and send it to the Cboard team. You can stop at any point. After the first 50, **Keep going** opens another set.
 

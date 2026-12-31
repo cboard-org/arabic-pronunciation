@@ -4,7 +4,6 @@ const $ = (x) => document.getElementById(x),
     moon: "M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z",
     sun: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4L19 5",
     speaker: "M4 9h4l5-4v14l-5-4H4zM17 9q3 3 0 6M20 5q6 7 0 14",
-    info: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5M12 7.5v.2",
     close: "M6 6l12 12M18 6L6 18",
     sound: "M3 10v4M7 6v12M12 3v18M17 7v10M21 10v4",
     play: "M7 4l12 8-12 8z",
@@ -598,7 +597,8 @@ function fitText() {
   const title = $("en");
   title.style.fontSize = "";
   let titleSize = parseFloat(getComputedStyle(title).fontSize);
-  while (title.offsetHeight > $("details").clientHeight && titleSize > 13)
+  const details = $("details");
+  while (details.scrollHeight > details.clientHeight && titleSize > 14)
     title.style.fontSize = --titleSize + "px";
   const nodes = [$("before"), $("after")];
   for (const el of nodes) el.style.fontSize = "";
@@ -632,10 +632,7 @@ function show(x, message = "") {
   $("next").setAttribute("aria-label", $("next").title);
   put("en", meaning(x));
   $("en").classList.toggle("long", meaning(x).length > 17);
-  $("details").setAttribute(
-    "aria-label",
-    meaning(x) + " · meaning and context",
-  );
+  showCue(x);
   $("art").replaceChildren();
   const pictures = x.parts ? x.pic : x.pic.slice(0, 1);
   for (const f of pictures) picture($("art"), f);
@@ -753,15 +750,55 @@ function undo() {
   show(z.x, "Last decision undone");
 }
 $("undo").onclick = $("undoLast").onclick = undo;
-function context() {
-  const x = current;
-  put("meaning", x.en);
-  put("place", x.where || x.cat);
-  $("gallery").replaceChildren();
-  $("gallery").classList.toggle("many", x.pic.length > 4);
-  for (const f of x.pic) picture($("gallery"), f);
+// Keep prompts neutral so a previous voice's result does not steer a choice.
+const shortCues = {
+  3023: "رِجْل means leg. رَجُل means man.",
+  2068: "جَزَر means carrots. جُزُر means islands.",
+  2895: "مَن asks who. Compare it with مِن in مِن فضلك.",
+  249: "جَمَل means camel. جُمَل means sentences.",
+  727: "Does the speaker need the toilet right now?",
+  2313: "ظَهْر means back. ظُهْر means noon.",
+  2327: "Listen for مَعِدَة, the stomach.",
+  2318: "جُرْح is a wound. جَرَحَ is a verb.",
+  2184: "Listen for the short i in مَعِدَة.",
+  2117: "A body part or a time of day?",
+  1738: "Listen for the final consonant in تَمْر.",
+  2099: "سَلَطَة means salad. سُلْطَة means authority.",
+  427: "دُرْج means drawer. دَرَج means stairs.",
+  501: "دَرَج means stairs. دُرْج means drawer.",
+  646: "عِقْد means necklace. عَقْد means contract.",
+  2809: "Listen for the first vowel in جَدِّي.",
+  1907: "Can you hear جَزَر in the soup’s name?",
+  2011: "أَرُزّ means rice. أَرْز means cedar.",
+  2104: "ذُرَة means corn. ذَرَّة means atom.",
+  2937: "ذَرَّة means atom. ذُرَة means corn.",
+  290: "Does the final stop sound natural?",
+  1861: "Listen for the short i and doubled ك.",
+  1878: "Listen for the last two consonants.",
+  37: "Listen for the first-person ending تُ.",
+  75: "Listen for the first-person ending تُ.",
+  4: "Does it sound like “and” or the letter name?",
+  739: "Does it say “I write” or the command “Write”?",
+  2205: "Does the speaker say “I take a bath”?",
+  2903: "Compare مَن with مِن in مِن فضلك.",
+  48: "Compare مِن in مِن فضلك with مَن in مَن أنت؟",
+  271: "حَمَل means lamb. حِمْل means load.",
+  2801: "مُعَلِّم means teacher. مَعْلَم means landmark.",
+  3017: "Check the vowel on ق in أرقص.",
+  2336: "Listen for أُذُن, meaning ear.",
+};
+function showCue(x) {
+  const cue =
+    shortCues[x.id] ??
+    (x.parts
+      ? "Do the words sound natural together?"
+      : x.cat === "country flags" || x.kind === "flag"
+        ? "عَلَم means flag. عِلْم means knowledge."
+        : x.alias
+          ? ""
+          : x.tip);
   $("cue").replaceChildren();
-  x.tip.split(/([ء-يً-ْٰ]+(?: [ء-يً-ْٰ]+)*)/g).forEach((t, i) => {
+  cue.split(/([ء-يً-ْٰ]+(?: [ء-يً-ْٰ]+)*)/g).forEach((t, i) => {
     if (i % 2) {
       const b = document.createElement("bdi");
       b.dir = "rtl";
@@ -770,9 +807,7 @@ function context() {
       $("cue").append(b);
     } else $("cue").append(t);
   });
-  openDialog("context");
 }
-$("details").onclick = context;
 $("download").onclick = $("export").onclick = () => {
   let link = document.createElement("a");
   link.href = URL.createObjectURL(

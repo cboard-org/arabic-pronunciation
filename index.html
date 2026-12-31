@@ -25,10 +25,10 @@
       systemDark.addEventListener("change", applyTheme);
     </script>
     <title>Arabic pronunciation · Cboard</title>
-    <link rel="stylesheet" href="review.css?v=3" />
+    <link rel="stylesheet" href="review.css?v=4" />
     <script defer src="catalog.js"></script>
     <script defer src="keys.js"></script>
-    <script defer src="app.js?v=3"></script>
+    <script defer src="app.js?v=4"></script>
   </head>
   <body>
     <header>
@@ -82,13 +82,10 @@
       <section id="work" aria-label="Pronunciation comparison">
         <div class="meaning">
           <div id="art" aria-hidden="true"></div>
-          <button
-            id="details"
-            title="Meaning and context"
-            aria-haspopup="dialog"
-          >
-            <span id="en" aria-live="polite"></span><i data-icon="info"></i>
-          </button>
+          <div id="details" aria-live="polite" aria-atomic="true">
+            <h1 id="en"></h1>
+            <p id="cue"></p>
+          </div>
         </div>
         <div class="player">
           <button class="primary" id="both">
@@ -137,15 +134,6 @@
       </section>
       <p id="storage" class="warn" hidden role="alert"></p>
     </main>
-    <dialog id="context" aria-labelledby="meaning">
-      <div class="heading">
-        <h2 id="meaning"></h2>
-        <button data-close aria-label="Close" data-icon="close"></button>
-      </div>
-      <div id="gallery"></div>
-      <p id="place"></p>
-      <p id="cue"></p>
-    </dialog>
     <dialog id="settings" aria-labelledby="speechHeading">
       <div class="heading">
         <h2 id="speechHeading">Playback</h2>
